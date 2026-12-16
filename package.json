@@ -1,6 +1,7 @@
 {
   "name": "zephyrus-core",
   "version": "1.0.0",
+  "type": "module",
   "description": "Zephyrus automated weather and notification system",
   "main": "index.js",
   "scripts": {
