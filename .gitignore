@@ -7,3 +7,6 @@ serviceaccountkey.json
 *firebase-adminsdk*.json
 firebase-debug.log
 firebase-debug.*.log
+
+.vercel
+.env*
