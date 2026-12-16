@@ -1,0 +1,2506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nirmala College | Zephyrus Predictive Core</title>
+    <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIlplcGh5cnVzIFByZWRpY3RpdmUgQ29yZSAtIE5pcm1hbGEgQ29sbGVnZSIsICJzaG9ydF9uYW1lIjogIlplcGh5cnVzIiwgInN0YXJ0X3VybCI6ICIuLyIsICJzY29wZSI6ICIuLyIsICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLCAiYmFja2dyb3VuZF9jb2xvciI6ICIjMGEwZjFlIiwgInRoZW1lX2NvbG9yIjogIiMwYTBmMWUiLCAiaWNvbnMiOiBbeyJzcmMiOiAibG9nby53ZWJwIiwgInNpemVzIjogIjE5MngxOTIiLCAidHlwZSI6ICJpbWFnZS93ZWJwIiwgInB1cnBvc2UiOiAiYW55In0sIHsic3JjIjogImxvZ28ud2VicCIsICJzaXplcyI6ICI1MTJ4NTEyIiwgInR5cGUiOiAiaW1hZ2Uvd2VicCIsICJwdXJwb3NlIjogImFueSJ9XX0=">
+    <meta name="theme-color" content="#0a0f1e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Zephyrus">
+    <link rel="apple-touch-icon" href="logo.webp">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --glass-bg: rgba(15, 23, 42, 0.46);
+            --border-color: rgba(255, 255, 255, 0.15);
+            --apple-green: #30d158;
+            --esp-red: #ef4444;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: white;
+            scroll-behavior: smooth;
+            transition: background 2s ease-in-out;
+        }
+
+        .font-tech { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
+        .font-newspaper { font-family: 'Playfair Display', Georgia, serif; }
+
+        /* --- ACCURATE WEATHER + TIME-OF-DAY THEMES --- */
+        .theme-default { background: linear-gradient(rgba(10, 15, 30, 0.84), rgba(10, 15, 30, 0.76)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clear-dawn  { background: linear-gradient(180deg, rgba(99, 60, 130, 0.55), rgba(244, 114, 89, 0.45), rgba(251, 191, 36, 0.35)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clear-day   { background: linear-gradient(180deg, rgba(56, 132, 220, 0.36), rgba(245, 158, 11, 0.25), rgba(15, 55, 110, 0.44)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-hot-day     { background: linear-gradient(180deg, rgba(180, 58, 22, 0.48), rgba(234, 88, 12, 0.38), rgba(28, 25, 23, 0.55)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clear-dusk  { background: linear-gradient(180deg, rgba(49, 30, 90, 0.6), rgba(219, 39, 90, 0.45), rgba(251, 146, 60, 0.4)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clear-night { background: linear-gradient(180deg, rgba(6, 10, 30, 0.92), rgba(20, 25, 60, 0.85), rgba(30, 27, 75, 0.8)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+
+        .theme-clouds-dawn  { background: linear-gradient(180deg, rgba(88, 70, 110, 0.62), rgba(120, 113, 145, 0.58)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clouds-day   { background: linear-gradient(180deg, rgba(71, 85, 105, 0.64), rgba(30, 41, 59, 0.82)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clouds-dusk  { background: linear-gradient(180deg, rgba(60, 45, 80, 0.68), rgba(38, 30, 55, 0.86)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-clouds-night { background: linear-gradient(180deg, rgba(8, 10, 22, 0.92), rgba(15, 18, 35, 0.9)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+
+        .theme-rain-dawn, .theme-rain-day, .theme-rain-dusk { background: linear-gradient(180deg, rgba(15, 23, 55, 0.84), rgba(2, 6, 23, 0.92)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+        .theme-rain-night, .theme-thunderstorm { background: linear-gradient(180deg, rgba(2, 6, 23, 0.92), rgba(0, 0, 0, 0.97)), url('maxresdefault.jpg') no-repeat center center fixed; background-size: cover; }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            transition: all 0.3s ease;
+        }
+        .param-card { cursor: pointer; }
+        .param-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.32);
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .zephyrus-title {
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #4ade80, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Pure Light Indicator (Green = online <= 30m, Red = offline > 30m, No text needed) */
+        .esp-light {
+            width: 11px;
+            height: 11px;
+            border-radius: 9999px;
+            display: inline-block;
+            flex-shrink: 0;
+            transition: background-color 0.35s ease, box-shadow 0.35s ease;
+        }
+        .esp-light-green {
+            background-color: var(--apple-green);
+            box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.24), 0 0 12px rgba(48, 209, 88, 0.9);
+            animation: green-breathe 2.4s ease-in-out infinite;
+        }
+        .esp-light-red {
+            background-color: var(--esp-red);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24), 0 0 10px rgba(239, 68, 68, 0.85);
+        }
+        @keyframes green-breathe {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(48, 209, 88, 0.24), 0 0 8px rgba(48, 209, 88, 0.75); }
+            50% { box-shadow: 0 0 0 5px rgba(48, 209, 88, 0.12), 0 0 16px rgba(48, 209, 88, 0.95); }
+        }
+
+        /* 2-Page Horizontal Swipe Slider (Dashboard <-> Newspaper Weather News) */
+        .slider-viewport {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+        .slider-track {
+            display: flex;
+            width: 200%;
+            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+            align-items: flex-start;
+        }
+        .slider-page {
+            width: 50%;
+            min-height: calc(100vh - 54px);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .switch { position: relative; display: inline-block; width: 34px; height: 18px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: rgba(255,255,255,0.2); transition: .35s; border-radius: 18px; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; }
+        input:checked + .slider { background-color: #30d158; }
+        input:checked + .slider:before { transform: translateX(16px); }
+
+        .sub-btn {
+            padding: 0.48rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.16);
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(12px);
+            color: rgba(255,255,255,0.85);
+            transition: all 0.22s ease;
+        }
+        .sub-btn:hover { background: rgba(255,255,255,0.14); color: white; transform: translateY(-1px); }
+        .sub-btn.active {
+            background: rgba(59, 130, 246, 0.28);
+            border-color: rgba(96, 165, 250, 0.75);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.24);
+        }
+
+        .pill-btn {
+            padding: 0.28rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.06);
+            color: rgba(255,255,255,0.75);
+            transition: all 0.2s ease;
+        }
+        .pill-btn:hover { background: rgba(255,255,255,0.14); color: white; }
+        .pill-btn.active { background: rgba(59, 130, 246, 0.3); border-color: rgba(96, 165, 250, 0.65); color: white; }
+
+        .forecast-cell { transition: transform 0.25s ease; }
+        .forecast-cell:hover { transform: translateY(-3px); }
+        @keyframes panel-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .panel-in { animation: panel-reveal 0.28s ease; }
+
+        /* Newspaper Styling */
+        .newspaper-sheet {
+            background: rgba(248, 245, 238, 0.96);
+            color: #18181b;
+            border-radius: 1.25rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+        .newspaper-rule { border-top: 2px solid #18181b; border-bottom: 1px solid #18181b; }
+
+        /* --- SCENIC & ACCURATE WEATHER ANIMATIONS --- */
+        #weather-fx { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        @keyframes rain-fall {
+            from { transform: translate3d(0, -10vh, 0) rotate(var(--rain-angle, 0deg)); }
+            to   { transform: translate3d(var(--rain-drift, 0vw), 110vh, 0) rotate(var(--rain-angle, 0deg)); }
+        }
+        .rain-drop { position: absolute; top: -10vh; border-radius: 2px; background: linear-gradient(to bottom, rgba(196, 224, 255, 0.65), rgba(196, 224, 255, 0)); animation-name: rain-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+        @keyframes vanchi-glide { 0% { transform: translateX(-220px) translateY(0px); } 25% { transform: translateX(25vw) translateY(-3px); } 50% { transform: translateX(52vw) translateY(1px); } 75% { transform: translateX(78vw) translateY(-3px); } 100% { transform: translateX(calc(100vw + 220px)) translateY(0px); } }
+        @keyframes oar-row { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(22deg); } }
+        @keyframes water-ripple { 0%, 100% { transform: translateX(0px); opacity: 0.45; } 50% { transform: translateX(-18px); opacity: 0.7; } }
+        .vanchi-scene { position: fixed; bottom: 0; left: 0; right: 0; height: 90px; pointer-events: none; z-index: 1; opacity: 0.82; }
+        .vanchi-craft { position: absolute; bottom: 16px; left: 0; width: 165px; height: 68px; animation: vanchi-glide 28s linear infinite; }
+        .vanchi-oar { transform-origin: 64px 36px; animation: oar-row 1.6s ease-in-out infinite; }
+        .vanchi-water { position: absolute; bottom: 0; left: -20px; right: -20px; height: 22px; background: linear-gradient(to top, rgba(14, 116, 144, 0.35), rgba(56, 189, 248, 0.08), transparent); border-top: 1px solid rgba(186, 230, 253, 0.25); animation: water-ripple 4s ease-in-out infinite; }
+
+        @keyframes hot-sun-pulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 0 28px rgba(239, 68, 68, 0.65)); } 50% { transform: scale(1.08); filter: drop-shadow(0 0 48px rgba(249, 115, 22, 0.9)); } }
+        @keyframes sun-corona-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .red-hot-sun { position: absolute; top: 5%; right: 6%; width: 135px; height: 135px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #fef08a 0%, #fb923c 42%, #ef4444 78%, rgba(220, 38, 38, 0) 100%); animation: hot-sun-pulse 4.5s ease-in-out infinite; }
+        .red-hot-corona { position: absolute; top: 1%; right: 2.5%; width: 220px; height: 220px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(239,68,68,0.22), transparent 22%, rgba(249,115,22,0.22) 45%, transparent 68%, rgba(251,146,60,0.22) 88%, transparent 100%); animation: sun-corona-spin 32s linear infinite; }
+        @media (max-width: 640px) { .red-hot-sun { width: 85px; height: 85px; } .red-hot-corona { width: 140px; height: 140px; } }
+
+        @keyframes sun-glow-pulse { 0%, 100% { transform: scale(1); opacity: 0.72; } 50% { transform: scale(1.06); opacity: 0.92; } }
+        .sun-orb { position: absolute; top: 5%; right: 6%; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgba(253, 224, 71, 0.28) 0%, rgba(251, 191, 36, 0.10) 45%, transparent 72%); animation: sun-glow-pulse 8s ease-in-out infinite; }
+
+        @keyframes lightning-flash { 0%, 92%, 100% { opacity: 0; } 93% { opacity: 0.35; } 94% { opacity: 0.04; } 95% { opacity: 0.55; } 96.5% { opacity: 0; } }
+        .lightning-overlay { position: fixed; inset: 0; background: radial-gradient(circle at 60% 20%, rgba(224, 231, 255, 0.9), rgba(255,255,255,0.35)); opacity: 0; animation: lightning-flash 9s infinite; }
+
+        @keyframes wind-line { from { transform: translateX(-15vw); opacity: 0; } 20% { opacity: 0.42; } 80% { opacity: 0.25; } to { transform: translateX(115vw); opacity: 0; } }
+        .wind-line { position: absolute; height: 1px; background: rgba(255,255,255,0.45); border-radius: 2px; animation-name: wind-line; animation-timing-function: linear; animation-iteration-count: infinite; }
+
+        @keyframes moon-drift-glow { 0%, 100% { filter: drop-shadow(0 0 14px rgba(199,210,254,0.3)); } 50% { filter: drop-shadow(0 0 26px rgba(199,210,254,0.55)); } }
+        .moon-disc { position: absolute; top: 7%; right: 6%; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #f8fafc 0%, #e2e8f0 45%, #c7d2fe 100%); box-shadow: inset -16px -9px 0 0 rgba(30, 27, 75, 0.28), 0 0 36px rgba(199, 210, 254, 0.3); animation: moon-drift-glow 7s ease-in-out infinite; }
+        .moon-halo { position: absolute; top: 2.5%; right: 2%; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(199,210,254,0.14) 0%, transparent 70%); }
+
+        @keyframes star-twinkle { 0%, 100% { opacity: 0.18; transform: scale(0.85); } 50% { opacity: 0.95; transform: scale(1); } }
+        .star { position: absolute; background: white; border-radius: 50%; animation-name: star-twinkle; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+
+        @keyframes cloud-drift { from { transform: translateX(-14vw); } to { transform: translateX(14vw); } }
+        .cloud-wisp { position: absolute; height: 110px; border-radius: 9999px; filter: blur(36px); background: rgba(255,255,255,0.09); animation-name: cloud-drift; animation-timing-function: ease-in-out; animation-direction: alternate; animation-iteration-count: infinite; }
+
+        /* Modals */
+        .modal-overlay { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.74); backdrop-filter: blur(5px); }
+        .modal-overlay.visible { display: flex; }
+        @keyframes modal-pop { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-in { animation: modal-pop 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        #toast-stack { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 220; display: flex; flex-direction: column; gap: 0.6rem; max-width: 340px; }
+        .toast { padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 12px; line-height: 1.4; backdrop-filter: blur(12px); box-shadow: 0 8px 24px rgba(0,0,0,0.45); animation: toast-in 0.3s ease, toast-out 0.4s ease 4.8s forwards; }
+        .toast-success { background: rgba(48, 209, 88, 0.22); border: 1px solid rgba(48, 209, 88, 0.55); color: #dcfce7; }
+        .toast-error { background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(239, 68, 68, 0.55); color: #fee2e2; }
+        .toast-warn { background: rgba(255, 159, 10, 0.22); border: 1px solid rgba(255, 159, 10, 0.55); color: #fef3c7; }
+        @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toast-out { to { opacity: 0; transform: translateY(-6px); } }
+
+        .leaflet-container { background: #0f172a; border-radius: 1rem; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen theme-default" id="main-body">
+
+    <div id="weather-fx"></div>
+    <div id="toast-stack"></div>
+
+    <!-- CLASSY STANDARD NOTIFICATION DIALOG -->
+    <div id="notif-modal-overlay" class="modal-overlay">
+        <div class="glass modal-in max-w-md w-[90%] p-7 sm:p-8 text-center border border-white/20">
+            <div class="text-4xl mb-3">🌤️</div>
+            <h3 class="text-lg font-bold tracking-wide text-white mb-2">Stay Informed with Zephyrus</h3>
+            <p class="text-xs sm:text-sm text-white/75 mb-6 leading-relaxed">
+                Receive thoughtful daily weather outlooks and timely alerts for rain, heat, storms, and Kerala district advisories around campus.
+            </p>
+            <div class="flex gap-3 justify-center flex-wrap">
+                <button onclick="enableNotifications()" class="bg-emerald-500 hover:bg-emerald-400 text-black px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer">Allow Notifications</button>
+                <button onclick="dismissModal()" class="bg-white/10 hover:bg-white/20 px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer">Maybe Later</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PARAMETER DETAIL MODAL (Clean: no "simple terms", no "if you connect...") -->
+    <div id="param-modal-overlay" class="modal-overlay" onclick="handleParamOverlayClick(event)">
+        <div class="glass modal-in max-w-lg w-[92%] p-5 sm:p-7 border border-white/25 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-start gap-3 pb-3 mb-4 border-b border-white/15">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl" id="pm-icon">🌡️</span>
+                    <div>
+                        <h3 class="text-base font-bold uppercase tracking-wider text-white" id="pm-title">Parameter</h3>
+                        <p class="text-xs text-emerald-300 font-semibold mt-0.5" id="pm-source-badge"></p>
+                    </div>
+                </div>
+                <button onclick="closeParamModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer">✕</button>
+            </div>
+
+            <div class="flex items-baseline justify-between bg-black/30 rounded-2xl px-4 py-3 mb-4 border border-white/10">
+                <span class="text-xs text-white/60 uppercase tracking-wider">Current Reading</span>
+                <span class="text-2xl sm:text-3xl font-black text-white" id="pm-value">--</span>
+            </div>
+
+            <div class="space-y-3 text-xs leading-relaxed">
+                <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-blue-300 mb-1">Data Source</p>
+                    <p class="text-white/90" id="pm-origin">--</p>
+                </div>
+
+                <div id="pm-how-wrap" class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-1">How It Works</p>
+                    <p class="text-white/85" id="pm-how">--</p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-amber-300 mb-1">Why It Matters</p>
+                    <p class="text-white/85" id="pm-why">--</p>
+                </div>
+
+                <div id="pm-crosscheck-box" class="hidden rounded-xl p-3 border text-[11px] font-medium">--</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- EXPORT (EXCEL CSV / JSON) & EMAIL-AUTHENTICATED DELETE MODAL -->
+    <div id="export-modal-overlay" class="modal-overlay">
+        <div class="glass modal-in max-w-md w-[92%] p-6 sm:p-7 border border-white/20">
+            <div class="flex justify-between items-center pb-3 mb-4 border-b border-white/15">
+                <h3 class="text-sm font-bold uppercase tracking-widest text-emerald-300">Export Data Sheet &amp; Cleanup</h3>
+                <button onclick="closeExportModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer">✕</button>
+            </div>
+
+            <p class="text-xs text-white/75 mb-4 leading-relaxed">
+                Download the Excel-ready sheet containing ESP sensor readings with timestamps and Muvattupuzha weather data. Once downloaded, you may remove those exported entries using Email Authentication.
+            </p>
+
+            <div class="flex gap-2.5 mb-5">
+                <button onclick="downloadDataset('csv')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer">📊 Excel Sheet (.csv)</button>
+                <button onclick="downloadDataset('json')" class="flex-1 bg-blue-600 hover:bg-blue-500 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer">⬇ JSON</button>
+            </div>
+
+            <div class="pt-4 border-t border-white/15 space-y-3">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-white/70 font-semibold">Remove Downloaded Entries</span>
+                    <span id="download-ready-badge" class="text-white/45">Download first</span>
+                </div>
+                <button onclick="requestEmailDelete()" id="delete-downloaded-btn" disabled
+                    class="w-full bg-red-600/80 hover:bg-red-500 disabled:opacity-35 disabled:cursor-not-allowed py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer">
+                    🔐 Authenticate Email &amp; Delete Downloaded Entries
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE EMAIL AUTHENTICATION MODAL -->
+    <div id="email-auth-overlay" class="modal-overlay" style="z-index:215;">
+        <div class="glass modal-in max-w-sm w-[90%] p-6 sm:p-7 border border-amber-400/35">
+            <div class="text-center mb-4">
+                <div class="text-3xl mb-2">✉️🔐</div>
+                <h3 class="text-sm font-bold uppercase tracking-widest text-amber-300">Email Authentication</h3>
+                <p class="text-xs text-white/65 mt-1" id="email-auth-subtitle">Sign in with your authorized Firebase admin email to continue.</p>
+            </div>
+
+            <div class="space-y-3">
+                <input type="email" id="auth-email-input" placeholder="Admin Email"
+                    class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                <input type="password" id="auth-password-input" placeholder="Password"
+                    class="w-full bg-black/45 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                <p id="email-auth-error" class="hidden text-red-400 text-[11px] leading-snug"></p>
+            </div>
+
+            <div class="flex justify-between items-center mt-3 mb-4 text-[11px]">
+                <button onclick="sendAdminPasswordReset()" class="text-blue-300 hover:underline cursor-pointer">Reset password via email</button>
+                <span id="current-auth-user" class="text-emerald-300 hidden"></span>
+            </div>
+
+            <div class="flex gap-2.5">
+                <button id="email-auth-submit" class="flex-1 bg-amber-500 hover:bg-amber-400 text-black py-2 rounded-xl text-xs font-bold cursor-pointer">Verify &amp; Proceed</button>
+                <button id="email-auth-cancel" class="px-4 bg-white/10 hover:bg-white/20 py-2 rounded-xl text-xs font-semibold cursor-pointer">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESPONSIVE TOP NAVBAR (Pure Green/Red ESP Light with NO text + Search + Swipe/Page Switch) -->
+    <nav class="w-full bg-black/70 backdrop-blur-md px-3 sm:px-6 py-2.5 flex flex-wrap justify-between items-center gap-2 border-b border-white/10 sticky top-0 z-50">
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <!-- Pure Green / Red Light Indicator (No text) -->
+            <span id="esp-light" class="esp-light esp-light-red" title="Campus Sensor Status"></span>
+
+            <!-- City / Station Search Bar -->
+            <div class="flex items-center gap-1 bg-white/8 border border-white/15 rounded-full px-2.5 py-1">
+                <span class="text-xs text-white/50">🔍</span>
+                <input type="text" id="city-search-input" placeholder="Search city..."
+                    class="bg-transparent text-xs text-white w-28 sm:w-44 focus:outline-none placeholder:text-white/40">
+                <button onclick="searchZoneCity()" class="text-[10px] font-bold bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-full text-white cursor-pointer">Go</button>
+                <button onclick="resetToCampus()" id="campus-reset-btn" class="hidden text-[10px] font-bold bg-emerald-500/25 hover:bg-emerald-500/40 px-2 py-0.5 rounded-full text-emerald-200 cursor-pointer">Campus</button>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 text-[11px] flex-wrap">
+            <!-- Slide Left <-> Newspaper Toggle -->
+            <button onclick="toggleNewspaperSlide()" id="slide-toggle-btn" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-semibold cursor-pointer transition-colors">
+                📰 Newspaper →
+            </button>
+
+            <div class="flex items-center bg-white/8 border border-white/15 rounded-full p-0.5">
+                <button onclick="setTempUnit('C')" id="unit-c-btn" class="px-2 py-0.5 rounded-full font-bold bg-emerald-500/30 text-emerald-200 cursor-pointer">°C</button>
+                <button onclick="setTempUnit('F')" id="unit-f-btn" class="px-2 py-0.5 rounded-full font-bold text-white/60 hover:text-white cursor-pointer">°F</button>
+            </div>
+
+            <label class="switch" title="Weather Push Notifications"><input type="checkbox" id="notif-toggle"><span class="slider"></span></label>
+
+            <div id="current-time" class="hidden sm:block font-mono text-white/85 border-l border-white/20 pl-2.5">00:00:00</div>
+
+            <button onclick="openExportModal()" class="border border-emerald-500/50 bg-emerald-900/30 hover:bg-emerald-600/50 text-emerald-300 px-2.5 py-1 rounded transition-colors font-mono text-[10px] font-bold cursor-pointer whitespace-nowrap">
+                🔒 EXPORT
+            </button>
+        </div>
+    </nav>
+
+    <!-- 2-PAGE HORIZONTAL SWIPE TRACK -->
+    <div class="slider-viewport" id="slider-viewport">
+        <div class="slider-track" id="slider-track">
+
+            <!-- PAGE 1: MAIN DASHBOARD -->
+            <div class="slider-page" id="page-dashboard">
+                <!-- ORIGINAL HEADER: NIRMALA COLLEGE LOGO + ZEPHYRUS -->
+                <header class="flex flex-col sm:flex-row items-center justify-between w-full px-4 sm:px-8 py-5 sm:py-7 gap-3 sm:gap-6">
+                    <div class="hover:scale-105 transition-transform duration-500 flex justify-center">
+                        <img src="logo.webp" alt="Nirmala College" class="h-20 sm:h-28 w-auto object-contain shadow-xl shadow-blue-500/20 rounded-xl bg-white p-2.5 sm:p-3">
+                    </div>
+                    <div class="text-center sm:text-right">
+                        <h2 class="zephyrus-title text-4xl sm:text-6xl md:text-7xl drop-shadow-2xl font-tech" id="zephyrus-title">ZEPHYRUS</h2>
+                        <p class="text-[10px] text-white/50 mt-1 sm:hidden">← Swipe left for Weather Newspaper</p>
+                    </div>
+                </header>
+
+                <main class="flex-1 px-3 sm:px-8 pb-10 space-y-4 sm:space-y-5">
+
+                    <!-- PROMINENT TOP ACTION ALERTS (RED ALERT / HEAVY RAINFALL / THUNDERSTORM / UMBRELLA / HYDRATE) -->
+                    <div id="top-action-alerts" class="flex flex-wrap items-center gap-2"></div>
+
+                    <!-- ACTIVE LIGHTNING ALERT BANNER -->
+                    <div id="lightning-alert-banner" class="hidden glass px-4 sm:px-5 py-3 border-l-4 border-amber-400 bg-amber-950/60 flex flex-wrap items-center justify-between gap-2 cursor-pointer" onclick="showParamDetail('lightning')">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl animate-pulse">⚡</span>
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-widest text-amber-300" id="lightning-banner-title">THUNDERSTORM &amp; LIGHTNING ALERT</p>
+                                <p class="text-xs sm:text-sm font-medium text-white" id="lightning-banner-msg">Electrical storm activity detected nearby.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] text-white/75 underline">Details →</span>
+                    </div>
+
+                    <!-- ACTIVE COLLECTOR / KERALA GOV RED ALERT BANNER -->
+                    <div id="collector-alert-banner" class="hidden glass px-4 sm:px-5 py-3 border-l-4 border-red-500 bg-red-950/65 flex flex-wrap items-center justify-between gap-2 cursor-pointer" onclick="openSubPanel('kerala')">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl animate-pulse" id="collector-banner-icon">🚨</span>
+                            <div>
+                                <p class="text-[10px] font-black uppercase tracking-widest text-red-300" id="collector-banner-title">GOV OF KERALA · RED ALERT</p>
+                                <p class="text-xs sm:text-sm font-medium text-white" id="collector-banner-msg">Official alert active.</p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-semibold text-white/75 underline">View Kerala Map →</span>
+                    </div>
+
+                    <!-- SIMPLE WEATHER SUMMARY BANNER + COMPACT PRESSURE / RAIN GAUGE PILLS -->
+                    <div class="glass p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-l-4 border-blue-500 bg-gradient-to-r from-blue-900/35 to-transparent" id="intel-warning">
+                        <div class="flex items-center gap-3 sm:gap-4 text-center sm:text-left">
+                            <div class="text-4xl sm:text-5xl drop-shadow-xl shrink-0" id="warning-emoji">🌤️</div>
+                            <div>
+                                <p class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1" id="hero-subtitle">Nirmala Hills, Muvattupuzha · Weather Overview</p>
+                                <p class="text-sm sm:text-lg font-medium text-white/95 leading-snug" id="warning-msg">Checking sky conditions...</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center sm:items-end gap-2 shrink-0">
+                            <div class="text-center sm:text-right">
+                                <p class="text-lg sm:text-2xl font-bold capitalize" id="ow-desc">--</p>
+                                <p class="text-xs text-white/60" id="ow-feels-line">Feels like -- · Rain --%</p>
+                            </div>
+                            <div class="flex flex-wrap justify-center sm:justify-end gap-1.5">
+                                <button onclick="showParamDetail('pressure')" id="pressure-pill-btn"
+                                    class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-sky-200 transition-colors cursor-pointer">
+                                    <span>🧭</span><span>Pressure: <strong id="pressure-display">--</strong> hPa</span>
+                                </button>
+                                <button onclick="showParamDetail('rain_gauge')" id="rain-pill-btn"
+                                    class="hidden flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-teal-200 transition-colors cursor-pointer">
+                                    <span>🌧️</span><span>Rain Gauge: <strong id="rain-gauge-display">0</strong> mm</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CLEAN 4-CARD PARAMETER GRID (Mobile: 2x2 / 1-col, Windows: 4-col) -->
+                    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                        <!-- 1. Temperature -->
+                        <div onclick="showParamDetail('temperature')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                            <div class="w-full flex justify-between items-center mb-1.5">
+                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Temperature</h4>
+                                <span id="src-temp" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                            </div>
+                            <div class="h-20 sm:h-28 w-full"><canvas id="tempChart"></canvas></div>
+                            <p class="text-2xl sm:text-5xl font-black mt-1.5" id="temp-display">--°C</p>
+                        </div>
+
+                        <!-- 2. Humidity -->
+                        <div onclick="showParamDetail('humidity')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                            <div class="w-full flex justify-between items-center mb-1.5">
+                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Humidity</h4>
+                                <span id="src-hum" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                            </div>
+                            <div class="h-20 sm:h-28 w-full"><canvas id="humChart"></canvas></div>
+                            <p class="text-2xl sm:text-5xl font-black mt-1.5" id="hum-display">--%</p>
+                        </div>
+
+                        <!-- 3. UV Index -->
+                        <div onclick="showParamDetail('uv')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                            <div class="w-full flex justify-between items-center mb-1.5">
+                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-amber-400">UV Index</h4>
+                                <span id="src-uv" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                            </div>
+                            <div class="text-3xl sm:text-4xl my-2">☀️</div>
+                            <div>
+                                <p class="text-2xl sm:text-5xl font-black" id="uv-display">--</p>
+                                <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-amber-300 mt-1" id="uv-level">--</p>
+                            </div>
+                        </div>
+
+                        <!-- 4. Air Quality -->
+                        <div onclick="showParamDetail('aqi')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                            <div class="w-full flex justify-between items-center mb-1.5">
+                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-teal-400">Air Quality</h4>
+                                <span id="src-aqi" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                            </div>
+                            <div class="text-3xl sm:text-4xl my-2">🍃</div>
+                            <div>
+                                <p class="text-2xl sm:text-5xl font-black" id="aqi-display">--</p>
+                                <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-emerald-300 mt-1" id="aqi-label">--</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-OPTIONS NAVIGATION BAR -->
+                    <section class="pt-1">
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="openSubPanel('trend')" class="sub-btn" data-panel="trend">📈 Trend &amp; Graph</button>
+                            <button onclick="openSubPanel('forecast')" class="sub-btn" data-panel="forecast">🕒 Forecast</button>
+                            <button onclick="openSubPanel('kerala')" class="sub-btn" data-panel="kerala">🌴 Kerala Alerts &amp; Map</button>
+                            <button onclick="openSubPanel('archive')" class="sub-btn" data-panel="archive">📜 Severe Archive</button>
+                            <button onclick="openSubPanel('details')" class="sub-btn" data-panel="details">🌬️ Wind &amp; Sun</button>
+                            <button onclick="openSubPanel('radar')" class="sub-btn" data-panel="radar">🛰️ Radar</button>
+                        </div>
+                    </section>
+
+                    <!-- SUB-PANEL 1: TREND & GRAPH -->
+                    <section id="panel-trend" class="hidden glass p-4 sm:p-6 panel-in">
+                        <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-white/10">
+                            <h3 class="text-xs sm:text-sm font-black text-emerald-400 tracking-widest uppercase">The Flow of Time · Trend &amp; Graph</h3>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="setHistoryRange('6h')" class="pill-btn range-btn" data-range="6h">6H</button>
+                                <button onclick="setHistoryRange('24h')" class="pill-btn active range-btn" data-range="24h">24H</button>
+                                <button onclick="setHistoryRange('7d')" class="pill-btn range-btn" data-range="7d">7D</button>
+                                <button onclick="setHistoryRange('all')" class="pill-btn range-btn" data-range="all">ALL</button>
+                                <button onclick="closeSubPanels()" class="pill-btn ml-1">✕</button>
+                            </div>
+                        </div>
+                        <div class="w-full h-56 sm:h-64"><canvas id="historyChart"></canvas></div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3 border-t border-white/10 text-xs font-mono text-center">
+                            <div class="bg-white/5 rounded-xl p-2"><span class="text-white/45 text-[10px] block">MIN TEMP</span><strong class="text-cyan-300" id="hist-min-temp">--</strong></div>
+                            <div class="bg-white/5 rounded-xl p-2"><span class="text-white/45 text-[10px] block">MAX TEMP</span><strong class="text-orange-300" id="hist-max-temp">--</strong></div>
+                            <div class="bg-white/5 rounded-xl p-2"><span class="text-white/45 text-[10px] block">AVG TEMP</span><strong class="text-amber-300" id="hist-avg-temp">--</strong></div>
+                            <div class="bg-white/5 rounded-xl p-2"><span class="text-white/45 text-[10px] block">AVG HUMIDITY</span><strong class="text-sky-300" id="hist-avg-hum">--</strong></div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-PANEL 2: HOURLY & 7-DAY FORECAST -->
+                    <section id="panel-forecast" class="hidden glass p-4 sm:p-6 panel-in space-y-5">
+                        <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
+                            <h3 class="text-xs sm:text-sm font-black text-blue-400 tracking-widest uppercase">Hourly &amp; 7-Day Forecast</h3>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="setHourlyMode(6)" id="hourly-6-btn" class="pill-btn active">Next 6H</button>
+                                <button onclick="setHourlyMode(24)" id="hourly-24-btn" class="pill-btn">24 Hours</button>
+                                <button onclick="closeSubPanels()" class="pill-btn ml-1">✕</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 md:grid-cols-6 gap-2" id="forecast-strip">
+                            <p class="text-xs text-white/50 col-span-6 text-center">Loading hourly outlook...</p>
+                        </div>
+                        <div class="pt-4 border-t border-white/10">
+                            <p class="text-[11px] font-black uppercase tracking-widest text-indigo-300 mb-3">7-Day Outlook</p>
+                            <div class="space-y-2" id="weekly-strip">
+                                <p class="text-xs text-white/50 text-center">Loading 7-day forecast...</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-PANEL 3: KERALA GOV ALERTS & MAP -->
+                    <section id="panel-kerala" class="hidden glass p-4 sm:p-6 panel-in space-y-5">
+                        <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-white/10">
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-emerald-400 tracking-widest uppercase">🌴 Government of Kerala · District Alerts &amp; Map</h3>
+                                <p class="text-[11px] text-white/55 mt-0.5">Live district color status + Ernakulam Collector rain-holiday tracker</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[10px] font-mono flex-wrap">
+                                <span class="px-2 py-0.5 rounded bg-red-500/25 text-red-200 border border-red-400/40">● RED</span>
+                                <span class="px-2 py-0.5 rounded bg-orange-500/25 text-orange-200 border border-orange-400/40">● ORANGE</span>
+                                <span class="px-2 py-0.5 rounded bg-yellow-500/25 text-yellow-200 border border-yellow-400/40">● YELLOW</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">● NORMAL</span>
+                                <button onclick="closeSubPanels()" class="pill-btn ml-1">✕</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                            <div class="lg:col-span-2 space-y-4">
+                                <div id="kerala-leaflet-map" class="w-full h-72 sm:h-80 rounded-2xl border border-white/15 overflow-hidden"></div>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2" id="kerala-districts-grid">
+                                    <p class="text-xs text-white/50 col-span-4 text-center py-4">Loading 14 districts...</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-black/30 rounded-2xl p-4 border border-white/10 flex flex-col justify-between space-y-4">
+                                <div class="space-y-3">
+                                    <div>
+                                        <p class="text-[10px] font-black uppercase tracking-widest text-amber-300 mb-1">Ernakulam Collector Notice</p>
+                                        <div id="ernakulam-notice-box" class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white/85 leading-relaxed">
+                                            No special District Collector warning active for Ernakulam.
+                                        </div>
+                                    </div>
+                                    <div id="pending-holiday-box" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs">
+                                        <p class="text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-1">⏳ Pending Verification (News RSS)</p>
+                                        <p id="pending-holiday-headline" class="text-white/90 leading-snug"></p>
+                                    </div>
+                                </div>
+
+                                <div class="pt-3 border-t border-white/10 space-y-2.5">
+                                    <p class="text-[10px] font-mono uppercase tracking-widest text-white/55">✉️ Email-Authenticated Collector Update</p>
+                                    <select id="collector-level-select" class="w-full bg-black/50 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none">
+                                        <option value="green">Green · Clear / Normal</option>
+                                        <option value="yellow">Yellow · Watch</option>
+                                        <option value="orange">Orange · Be Prepared</option>
+                                        <option value="red">Red · Collector Red Alert / Holiday</option>
+                                    </select>
+                                    <textarea id="collector-msg-input" rows="2" placeholder="e.g., Red Alert in Ernakulam — Collector declared holiday for colleges."
+                                        class="w-full bg-black/50 border border-white/20 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none placeholder:text-white/35"></textarea>
+                                    <button onclick="publishCollectorAlert()" class="w-full bg-amber-600 hover:bg-amber-500 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer">
+                                        🔐 Publish Ernakulam Alert
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-PANEL 4: SEVERE ALERT ARCHIVE -->
+                    <section id="panel-archive" class="hidden glass p-4 sm:p-6 panel-in">
+                        <div class="flex justify-between items-center pb-3 mb-4 border-b border-white/10">
+                            <h3 class="text-xs sm:text-sm font-black text-red-400 tracking-widest uppercase">📜 Severe Alert &amp; Red-Alert Archive</h3>
+                            <button onclick="closeSubPanels()" class="pill-btn">✕</button>
+                        </div>
+                        <div id="severe-archive-list" class="space-y-2.5 text-xs max-h-72 overflow-y-auto">
+                            <p class="text-white/55 text-center py-6">No Red or Orange alerts archived yet.</p>
+                        </div>
+                    </section>
+
+                    <!-- SUB-PANEL 5: WIND & SUN DETAILS -->
+                    <section id="panel-details" class="hidden glass p-4 sm:p-6 panel-in">
+                        <div class="flex justify-between items-center pb-3 mb-4 border-b border-white/10">
+                            <h3 class="text-xs sm:text-sm font-black text-sky-400 tracking-widest uppercase">Wind, Solar Cycle &amp; Atmospheric Details</h3>
+                            <button onclick="closeSubPanels()" class="pill-btn">✕</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white/5 rounded-2xl p-4 flex items-center gap-4">
+                                <div class="w-20 h-20 shrink-0">
+                                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                                        <circle cx="50" cy="50" r="44" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                                        <text x="50" y="13" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="8">N</text>
+                                        <text x="89" y="53" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8">E</text>
+                                        <text x="50" y="94" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8">S</text>
+                                        <text x="11" y="53" text-anchor="middle" fill="rgba(255,255,255,0.45)" font-size="8">W</text>
+                                        <g id="compass-needle" transform="rotate(0 50 50)" style="transition: transform 0.8s ease;">
+                                            <polygon points="50,18 55,50 50,45 45,50" fill="#38bdf8"/>
+                                            <polygon points="50,82 54,50 50,55 46,50" fill="rgba(255,255,255,0.25)"/>
+                                            <circle cx="50" cy="50" r="3.5" fill="#e0f2fe"/>
+                                        </g>
+                                    </svg>
+                                </div>
+                                <div class="text-xs space-y-1">
+                                    <p>Wind: <strong class="text-sky-300" id="atmo-wind">--</strong> (<span id="wind-dir-badge">--°</span>)</p>
+                                    <p>Gusts: <strong class="text-indigo-300" id="atmo-gust">--</strong></p>
+                                    <p>Cloud Cover: <strong id="atmo-clouds">--%</strong></p>
+                                    <p>Visibility: <strong class="text-emerald-300" id="atmo-visibility">-- km</strong></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/5 rounded-2xl p-4 flex flex-col justify-between items-center">
+                                <svg viewBox="0 0 220 74" class="w-full max-w-[210px] overflow-visible">
+                                    <line x1="15" y1="60" x2="205" y2="60" stroke="rgba(255,255,255,0.15)" stroke-width="1" stroke-dasharray="3 3"/>
+                                    <path d="M 20 60 A 90 50 0 0 1 200 60" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="3" stroke-linecap="round"/>
+                                    <path id="sun-arc-progress" d="M 20 60 A 90 50 0 0 1 200 60" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-dasharray="228" stroke-dashoffset="228"/>
+                                    <circle id="sun-arc-dot" cx="20" cy="60" r="5" fill="#fbbf24" stroke="#fff7ed" stroke-width="2"/>
+                                </svg>
+                                <div class="w-full flex justify-between text-xs text-white/75 px-1">
+                                    <span>🌅 <span id="sunrise-time">--:--</span></span>
+                                    <span class="text-amber-300" id="daylight-duration">--h --m</span>
+                                    <span>🌇 <span id="sunset-time">--:--</span></span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white/5 rounded-2xl p-4 grid grid-cols-2 gap-2 text-xs">
+                                <div><span class="text-white/50 text-[10px] block">DEW POINT</span><strong class="text-cyan-300" id="detail-dew">--</strong></div>
+                                <div><span class="text-white/50 text-[10px] block">FEELS LIKE</span><strong class="text-orange-300" id="detail-feels">--</strong></div>
+                                <div><span class="text-white/50 text-[10px] block">SOLAR RAD</span><strong class="text-yellow-200" id="detail-solar">-- W/m²</strong></div>
+                                <div><span class="text-white/50 text-[10px] block">PM2.5 / PM10</span><strong class="text-emerald-300" id="detail-pm">--</strong></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- SUB-PANEL 6: LIVE WEATHER RADAR -->
+                    <section id="panel-radar" class="hidden glass p-4 sm:p-6 panel-in">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-3 border-b border-white/10">
+                            <h3 class="text-xs sm:text-sm font-black text-cyan-300 tracking-widest uppercase">🛰️ Live Weather Radar · <span id="radar-zone-name">Muvattupuzha</span></h3>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="setRadarLayer('rain')" class="pill-btn active radar-layer-btn" data-layer="rain">Rain</button>
+                                <button onclick="setRadarLayer('wind')" class="pill-btn radar-layer-btn" data-layer="wind">Wind</button>
+                                <button onclick="setRadarLayer('temp')" class="pill-btn radar-layer-btn" data-layer="temp">Temp</button>
+                                <button onclick="closeSubPanels()" class="pill-btn ml-1">✕</button>
+                            </div>
+                        </div>
+                        <div id="radar-container" class="w-full h-72 rounded-xl overflow-hidden bg-black/40 border border-white/10 flex items-center justify-center text-white/60 text-xs">
+                            Loading live radar map...
+                        </div>
+                    </section>
+                </main>
+
+                <!-- ORIGINAL FOOTER: DEPARTMENT OF PHYSICS, NIRMALA COLLEGE MUVATTUPUZHA -->
+                <footer class="relative overflow-hidden bg-black py-8 sm:py-10 border-t border-white/20 mt-auto">
+                    <div class="absolute inset-0 bg-gradient-to-r from-emerald-900/30 to-blue-900/30 opacity-80"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6 text-center md:text-left px-4 sm:px-8">
+                        <div class="bg-white p-2.5 sm:p-3 rounded-2xl shadow-xl shadow-emerald-500/20">
+                            <img src="logo.webp" alt="Nirmala Logo" class="h-14 sm:h-20 w-auto object-contain">
+                        </div>
+                        <div>
+                            <h3 class="font-black text-base sm:text-xl tracking-[0.2em] text-white uppercase mb-1">Designed &amp; Powered By</h3>
+                            <p class="font-black text-xs sm:text-lg tracking-widest bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-blue-400">DEPARTMENT OF PHYSICS, NIRMALA COLLEGE MUVATTUPUZHA</p>
+                            <p class="text-[11px] text-white/70 mt-1.5 tracking-[0.15em] uppercase font-bold">(AUTONOMOUS)</p>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+
+            <!-- PAGE 2 (SWIPE LEFT): FULL NEWSPAPER-STYLE WEATHER NEWS -->
+            <div class="slider-page px-3 sm:px-8 py-6" id="page-newspaper">
+                <div class="max-w-6xl w-full mx-auto newspaper-sheet p-5 sm:p-8 space-y-6">
+                    <!-- Newspaper Masthead -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-400">
+                        <button onclick="showDashboardSlide()" class="px-3.5 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-700 text-white text-xs font-bold cursor-pointer transition-colors">
+                            ← Back to Dashboard
+                        </button>
+                        <div class="text-xs font-mono text-zinc-600 uppercase tracking-widest" id="newspaper-date">--</div>
+                    </div>
+
+                    <div class="text-center py-3 newspaper-rule">
+                        <p class="text-[10px] font-mono uppercase tracking-[0.35em] text-zinc-600 mb-1">Nirmala College · Department of Physics</p>
+                        <h1 class="font-newspaper text-3xl sm:text-5xl font-black tracking-tight text-zinc-900">THE ZEPHYRUS WEATHER CHRONICLE</h1>
+                        <div class="flex flex-wrap justify-center gap-4 text-[11px] font-semibold text-zinc-700 mt-2">
+                            <span>Muvattupuzha &amp; Kerala Edition</span>
+                            <span>•</span>
+                            <span id="newspaper-condition-line">Live Campus Weather Bulletin</span>
+                        </div>
+                    </div>
+
+                    <!-- Top Headline + Filter -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="filterWeatherNews('All')" class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-white news-filter-btn cursor-pointer" data-region="All">All Editions</button>
+                            <button onclick="filterWeatherNews('Local')" class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-200 text-zinc-800 hover:bg-zinc-300 news-filter-btn cursor-pointer" data-region="Local">Local (Ernakulam)</button>
+                            <button onclick="filterWeatherNews('State')" class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-200 text-zinc-800 hover:bg-zinc-300 news-filter-btn cursor-pointer" data-region="State">State (Kerala)</button>
+                            <button onclick="filterWeatherNews('Global')" class="px-3 py-1 rounded-full text-xs font-bold bg-zinc-200 text-zinc-800 hover:bg-zinc-300 news-filter-btn cursor-pointer" data-region="Global">Global</button>
+                        </div>
+                        <span class="text-[11px] text-zinc-500 font-mono">Swipe right → to return</span>
+                    </div>
+
+                    <!-- Lead Story + Multi-Column Newspaper Layout -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-5">
+                            <!-- Lead Headline Box -->
+                            <div class="p-5 bg-amber-50 border-l-4 border-zinc-900 rounded-r-xl" id="newspaper-lead-box">
+                                <p class="text-[10px] font-mono uppercase tracking-widest text-red-700 font-bold mb-1">LEAD WEATHER BULLETIN</p>
+                                <h2 class="font-newspaper text-xl sm:text-2xl font-bold text-zinc-900 mb-2" id="newspaper-lead-title">Campus Skies &amp; Kerala Monsoon Watch</h2>
+                                <p class="text-sm text-zinc-700 leading-relaxed" id="newspaper-lead-body">Monitoring live telemetry across Nirmala Hills and regional Kerala stations.</p>
+                            </div>
+
+                            <!-- News Columns -->
+                            <div id="weather-news-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 divide-y sm:divide-y-0 border-t border-zinc-300 pt-4">
+                                <p class="text-xs text-zinc-500 col-span-2 text-center py-6">Weather news dispatches will appear here after backend sync.</p>
+                            </div>
+                        </div>
+
+                        <!-- Right Newspaper Column: District Alert Brief & Collector Desk -->
+                        <aside class="bg-zinc-100 border border-zinc-300 rounded-xl p-4 space-y-4">
+                            <h3 class="font-newspaper text-lg font-bold border-b border-zinc-300 pb-2">District Collector Desk</h3>
+                            <div id="newspaper-collector-box" class="text-xs text-zinc-800 leading-relaxed bg-white p-3 rounded-lg border border-zinc-200">
+                                No special Collector Red Alert currently active for Ernakulam.
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-mono uppercase tracking-widest text-zinc-500 font-bold mb-2">Kerala Alert Summary</p>
+                                <div id="newspaper-district-brief" class="space-y-1.5 text-xs">
+                                    <p class="text-zinc-500">Loading district statuses...</p>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import {
+            getDatabase, ref, get, remove, set, onValue
+        } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+        import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging.js";
+        import {
+            getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLHONONZskj2xfmom9Vt5UBSfMwpWazGc",
+            authDomain: "zephyrus-f1a79.firebaseapp.com",
+            databaseURL: "https://zephyrus-f1a79-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "zephyrus-f1a79",
+            storageBucket: "zephyrus-f1a79.firebasestorage.app",
+            messagingSenderId: "972646489913",
+            appId: "1:972646489913:web:6007af6811635b02b352e8",
+            measurementId: "G-TDTEKWQ2B9"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        // --- PUSH SUBSCRIPTION & NOTIFICATION REPLACEMENT ---
+        const VAPID_PUBLIC_KEY = "BLU2tAQTYGe-L05Qhnd06ZHbwFuyih6OVcoLGrzMjAJfhJijsy9D8QRuphxyE40_CPfuwxP3w2gQtzrkRqLMx6g";
+        let messagingInstance = null;
+
+        async function registerPushSubscription() {
+            try {
+                const supported = await isSupported().catch(() => false);
+                if (!supported) return false;
+                if (!messagingInstance) messagingInstance = getMessaging(app);
+                const token = await getToken(messagingInstance, { vapidKey: VAPID_PUBLIC_KEY });
+                if (!token) return false;
+                const tokenKey = token.replace(/[^a-zA-Z0-9]/g, "").slice(-64);
+                await set(ref(db, `tokens/${tokenKey}`), { token, savedAt: Date.now() });
+
+                onMessage(messagingInstance, async (payload) => {
+                    // Delete any old notifications before showing new one
+                    try {
+                        const reg = await navigator.serviceWorker.getRegistration();
+                        if (reg) {
+                            const old = await reg.getNotifications();
+                            old.forEach(n => n.close());
+                        }
+                    } catch {}
+                    const d = payload.notification || {};
+                    showToast(`${d.title || 'Zephyrus'}: ${d.body || ''}`, "success", true);
+                });
+                return true;
+            } catch { return false; }
+        }
+
+        async function removePushSubscription() {
+            try {
+                if (!messagingInstance) messagingInstance = getMessaging(app);
+                const token = await getToken(messagingInstance, { vapidKey: VAPID_PUBLIC_KEY });
+                if (token) {
+                    const tokenKey = token.replace(/[^a-zA-Z0-9]/g, "").slice(-64);
+                    await remove(ref(db, `tokens/${tokenKey}`));
+                }
+            } catch {}
+        }
+
+        // --- CONSTANTS ---
+        const ESP_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes rule
+        const REFRESH_INTERVAL_MS = 15 * 60 * 1000; // 15-minute refresh for free limits
+        const CAMPUS_LAT = 9.982, CAMPUS_LON = 76.591, CAMPUS_NAME = "Nirmala Hills, Muvattupuzha";
+
+        const STANDARD_THRESHOLDS = { tempMax: 34.5, humMax: 88, uvMax: 7.0, aqiMax: 100 };
+
+        const COMPATIBLE_TOLERANCE = {
+            temperature: { maxDiff: 6.0, minValid: -10, maxValid: 65, unit: "°C" },
+            humidity: { maxDiff: 25, minValid: 0, maxValid: 100, unit: "%" },
+            uv: { maxDiff: 5.0, minValid: 0, maxValid: 20, unit: "" },
+            pressure: { maxDiff: 18, minValid: 850, maxValid: 1100, unit: "hPa" },
+            aqi: { maxDiff: 75, minValid: 0, maxValid: 500, unit: "" }
+        };
+
+        // Concise sensor descriptions (no "simple terms", no "if you connect...")
+        const SENSOR_INFO = {
+            temperature: {
+                icon: "🌡️",
+                title: "Ambient Temperature",
+                defaultSensorName: "ESP32 Digital Thermal Sensor (DHT22 / BME280)",
+                howItWorks: "A calibrated thermistor / bandgap sensing element changes electrical voltage with air temperature, sampled by the ESP32 microcontroller.",
+                openSourceOrigin: "Regional Open-Source Weather Station Model for the selected coordinates.",
+                whyItMatters: "Indicates thermal comfort, heat stress risk, and daytime convection potential."
+            },
+            humidity: {
+                icon: "💧",
+                title: "Relative Humidity",
+                defaultSensorName: "ESP32 Capacitive Humidity Sensor (DHT22 / SHT31)",
+                howItWorks: "A moisture-absorbing dielectric polymer between capacitor plates shifts capacitance proportionally to ambient water vapor.",
+                openSourceOrigin: "Regional Open-Source Atmospheric Moisture Model for the selected coordinates.",
+                whyItMatters: "Affects perceived heat, dew formation, and approaching rain saturation."
+            },
+            uv: {
+                icon: "☀️",
+                title: "UV Radiation Index",
+                defaultSensorName: "ESP32 UV Photodiode Sensor (VEML6075 / GUVA-S12SD)",
+                howItWorks: "An ultraviolet-sensitive photodiode converts incoming UV-A and UV-B irradiance into photocurrent scaled to the standard UV Index.",
+                openSourceOrigin: "Open-Source Solar Radiative Transfer Model combining solar angle and cloud transmittance.",
+                whyItMatters: "Values of 6 or above signal strong ultraviolet exposure requiring shade and eye/skin protection."
+            },
+            aqi: {
+                icon: "🍃",
+                title: "Air Quality Index (AQI)",
+                defaultSensorName: "ESP32 Particulate & Gas Sensor (PMS5003 / MQ-135)",
+                howItWorks: "An optical laser scattering chamber counts fine airborne particulates (PM2.5/PM10) alongside gas concentration sensing.",
+                openSourceOrigin: "Open-Source Atmospheric Composition Model tracking PM2.5, PM10, and ozone.",
+                whyItMatters: "Tracks breathable air cleanliness across campus and flags hazy or polluted conditions."
+            },
+            pressure: {
+                icon: "🧭",
+                title: "Atmospheric Pressure",
+                defaultSensorName: "ESP32 MEMS Barometric Sensor (BMP280 / BME280)",
+                howItWorks: "A microscopic silicon diaphragm deflects under atmospheric weight, measured via piezo-resistive bridge elements in hectopascals (hPa).",
+                openSourceOrigin: "Regional Open-Source Surface Barometric Model for Muvattupuzha.",
+                whyItMatters: "High pressure favors clear weather; rapid pressure drops precede squalls, monsoon bursts, or storms."
+            },
+            rain_gauge: {
+                icon: "🌧️",
+                title: "Rain Water Gauge",
+                defaultSensorName: "ESP32 Tipping-Bucket Rain Gauge & Rain Sensor",
+                howItWorks: "Rainwater fills a calibrated tipping bucket that triggers a magnetic reed pulse per millimeter, paired with a resistive rain-drop plate.",
+                openSourceOrigin: "Regional Open-Source Precipitation Accumulation Estimate.",
+                whyItMatters: "Measures actual rainfall volume at campus for flood, runoff, and monsoon tracking."
+            },
+            lightning: {
+                icon: "⚡",
+                title: "Thunderstorm & Lightning Alert",
+                defaultSensorName: "ESP32 RF Lightning Sensor (AS3935)",
+                howItWorks: "A 500 kHz tuned receiver detects electromagnetic RF pulses emitted by lightning discharges and estimates storm cell proximity.",
+                openSourceOrigin: "Regional Storm Radar & Thunderstorm Instability Detection.",
+                whyItMatters: "Provides immediate warning when electrical storm activity develops nearby."
+            }
+        };
+
+        // --- STATE ---
+        let activeLat = CAMPUS_LAT, activeLon = CAMPUS_LON, activeZoneName = CAMPUS_NAME;
+        let isCustomCity = false;
+        let espOnline = false, espLastSeenMs = 0, espIsOnlineFlag = null;
+
+        let espSensor = {
+            temperature: null, humidity: null, uv: null, pressure: null, aqi: null,
+            rainGauge: null, rainDetected: null, thunderstorm: null, lightningDistance: null,
+            sensorNames: {}
+        };
+
+        let meteo = {
+            temperature: null, humidity: null, apparentTemp: null,
+            uv: null, pressure: null, aqi: null, pm25: null, pm10: null, precipMm: 0,
+            windSpeed: 0, windDir: 0, windGust: 0, cloudCover: 0,
+            visibilityKm: null, solarRad: null, wmoCode: 0, precipProb: 0,
+            sunriseIso: null, sunsetIso: null
+        };
+
+        let keralaGovAlerts = {}, keralaLiveWeather = [];
+        let keralaMap = null, keralaMarkers = [];
+        let weatherNewsArticles = [], newsRegionFilter = "All";
+        let downloadedRecords = []; // { path, key }
+        let activeSlide = 0; // 0 = Dashboard, 1 = Newspaper
+
+        const KERALA_DISTRICTS = [
+            { key: "kasaragod", name: "Kasaragod", lat: 12.50, lon: 74.99 },
+            { key: "kannur", name: "Kannur", lat: 11.87, lon: 75.37 },
+            { key: "wayanad", name: "Wayanad", lat: 11.68, lon: 76.13 },
+            { key: "kozhikode", name: "Kozhikode", lat: 11.25, lon: 75.78 },
+            { key: "malappuram", name: "Malappuram", lat: 11.05, lon: 76.07 },
+            { key: "palakkad", name: "Palakkad", lat: 10.78, lon: 76.65 },
+            { key: "thrissur", name: "Thrissur", lat: 10.52, lon: 76.21 },
+            { key: "ernakulam", name: "Ernakulam", lat: 9.98, lon: 76.59 },
+            { key: "idukki", name: "Idukki", lat: 9.85, lon: 76.97 },
+            { key: "kottayam", name: "Kottayam", lat: 9.59, lon: 76.52 },
+            { key: "alappuzha", name: "Alappuzha", lat: 9.49, lon: 76.33 },
+            { key: "pathanamthitta", name: "Pathanamthitta", lat: 9.26, lon: 76.78 },
+            { key: "kollam", name: "Kollam", lat: 8.89, lon: 76.61 },
+            { key: "thiruvananthapuram", name: "Thiruvananthapuram", lat: 8.52, lon: 76.93 }
+        ];
+
+        const ALERT_SAMPLES = {
+            morning: [
+                "☕ Good Morning, Kerala! — Sky’s behaving—for now. Enjoy your morning chaya before it picks a mood! 🌤️",
+                "⚡ Rise & Shine — 100% chance of coffee, slight chance of an afternoon plot twist. ☕🌦️",
+                "🌿 Fresh Start — Grab some fresh air before the sun turns up the heat! ☀️",
+                "🌤️ Morning Check-In — Calm skies, gentle breeze. Smooth day ahead! ✨"
+            ],
+            pleasant: [
+                "🧺 Picnic Weather Unlocked — Cool breeze, soft sun, zero drama. Step outdoors! 🌿",
+                "✨ Rare Kerala Weather — Neither roasting nor flooding. Enjoy it while it lasts! 😎",
+                "😎 Main-Character Weather — Clear skies, comfy temps. Leave the umbrella home! ☀️",
+                "🌇 Golden Hour Ready — Crisp air, clear horizons. Prime evening hangout weather! ✨"
+            ],
+            scorching: [
+                "🔥 Sun Is Taking It Personally — Scorching out! Carry water, find shade & stay cool. 💧",
+                "💧 Hydration Check! — Too hot to function without water. Take a sip right now! 🥤",
+                "🕶️ High UV Alert — Shades, sunscreen & water bottle. Dodge that afternoon sun! ☀️",
+                "🥵 Humidity Level: Sauna — Even shade feels warm. Wear light & keep sipping water! 💦"
+            ],
+            lightRain: [
+                "🌦️ Classic Kerala Plot Twist — Sunny now, drizzle in 20 mins. Toss an umbrella in your bag! ☂️",
+                "☂️ Umbrella Check — Sneaky light showers ahead. Save your outfit, carry one! 💧",
+                "☁️ Don't Trust the Sky — Clouds are scheming. Grab an umbrella before stepping out! ☔",
+                "🌧️ Soft Drizzle Ahead — Cozy vibe, mildly annoying without an umbrella! 😉"
+            ],
+            heavyRain: [
+                "🌊 Full Monsoon Drama — Floodgates open! Skip flimsy umbrellas—raincoat time. 🧥",
+                "☕ Chaya & Snacks Weather — Heavy rain incoming! Cozy indoors, drive slow outside. 🌧️",
+                "🧥 Raincoat Mandatory — Downpour nearby! Watch waterlogged roads & keep tech dry. ⚡",
+                "⛈️ Serious Rain Ahead — This one means business. Travel smart & stay dry! ☔"
+            ],
+            windStorm: [
+                "💨 Hold Onto Your Umbrella — Gusty winds love flipping umbrellas inside out. Wait indoors! 🌬️",
+                "⚡ Thunderstorm Rolling In — Sound-and-light show starting! Unplug gear & stay in. ⛈️",
+                "🌬️ Breezy & Wild — Strong gusts detected! Bring in loose items from the balcony. 💨"
+            ],
+            redAlert: [
+                "🚨 Red Alert Active — Weather isn’t joking today! Stay indoors & keep phones charged. ⚡",
+                "🎉 Official Rain Holiday! — District Collector has spoken! Stay safe, dry & enjoy the break. ☔",
+                "⚠️ Severe Weather Notice — Intense rainfall in your district. Check the live map! 🗺️"
+            ]
+        };
+
+        let lastForecastData = null, lastWeatherFxArgs = null;
+        let tempUnit = localStorage.getItem('zephyrus_temp_unit') || 'C';
+        let hourlyCountMode = 6, historyRangeMode = '24h';
+        let allLogRecords = [];
+        let activeSubPanel = null, radarLayer = 'rain', radarInitialized = false;
+
+        // --- SWIPE LEFT / RIGHT FOR NEWSPAPER VIEW ---
+        function goToSlide(idx) {
+            activeSlide = idx;
+            document.getElementById('slider-track').style.transform = `translateX(-${idx * 50}%)`;
+            const btn = document.getElementById('slide-toggle-btn');
+            if (idx === 1) {
+                btn.textContent = "← Dashboard";
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                btn.textContent = "📰 Newspaper →";
+            }
+        }
+        window.toggleNewspaperSlide = function() { goToSlide(activeSlide === 0 ? 1 : 0); };
+        window.showDashboardSlide = function() { goToSlide(0); };
+
+        let touchStartX = 0, touchStartY = 0, touchInsideMap = false;
+        const viewportEl = document.getElementById('slider-viewport');
+        viewportEl.addEventListener('touchstart', (e) => {
+            touchInsideMap = Boolean(e.target.closest('#kerala-leaflet-map'));
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        viewportEl.addEventListener('touchend', (e) => {
+            if (touchInsideMap) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                if (dx < 0 && activeSlide === 0) goToSlide(1);
+                else if (dx > 0 && activeSlide === 1) goToSlide(0);
+            }
+        }, { passive: true });
+
+        // --- HELPERS ---
+        function toFiniteNum(v) {
+            if (v === null || v === undefined || v === "") return null;
+            const n = Number(v);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function formatTemp(celsius, decimals = 1) {
+            if (celsius === null || celsius === undefined || Number.isNaN(Number(celsius))) return `--°${tempUnit}`;
+            const val = tempUnit === 'F' ? (Number(celsius) * 9 / 5) + 32 : Number(celsius);
+            return `${val.toFixed(decimals)}°${tempUnit}`;
+        }
+
+        function convertTempVal(celsius) {
+            if (celsius === null || celsius === undefined || Number.isNaN(Number(celsius))) return null;
+            return tempUnit === 'F'
+                ? parseFloat(((Number(celsius) * 9 / 5) + 32).toFixed(2))
+                : parseFloat(Number(celsius).toFixed(2));
+        }
+
+        function calculateDewPoint(tempC, rh) {
+            if (tempC === null || rh === null || rh <= 0) return null;
+            const a = 17.625, b = 243.04;
+            const alpha = Math.log(rh / 100) + ((a * tempC) / (b + tempC));
+            return (b * alpha) / (a - alpha);
+        }
+
+        function calculateHeatIndex(tempC, rh) {
+            if (tempC === null || rh === null) return null;
+            const T = (tempC * 9 / 5) + 32, R = rh;
+            if (T < 80) return (((0.5 * (T + 61.0 + ((T - 68.0) * 1.2) + (R * 0.094))) - 32) * 5) / 9;
+            let HI = -42.379 + 2.04901523 * T + 10.14333127 * R
+                - 0.22475541 * T * R - 0.00683783 * T * T
+                - 0.05481717 * R * R + 0.00122874 * T * T * R
+                + 0.00085282 * T * R * R - 0.00000199 * T * T * R * R;
+            if (R < 13 && T >= 80 && T <= 112) HI -= ((13 - R) / 4) * Math.sqrt((17 - Math.abs(T - 95)) / 17);
+            else if (R > 85 && T >= 80 && T <= 87) HI += ((R - 85) / 10) * ((87 - T) / 5);
+            return (HI - 32) * 5 / 9;
+        }
+
+        function degToCompass(deg) {
+            const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+            return dirs[Math.round(((deg % 360) / 22.5)) % 16];
+        }
+
+        function showToast(message, type = "success", clearOld = false) {
+            const stack = document.getElementById('toast-stack');
+            if (clearOld) stack.innerHTML = "";
+            const toast = document.createElement('div');
+            toast.className = `toast ${type === "success" ? "toast-success" : type === "warn" ? "toast-warn" : "toast-error"}`;
+            toast.textContent = message;
+            stack.appendChild(toast);
+            setTimeout(() => toast.remove(), 5200);
+        }
+
+        function getTimePeriod(dateObj = new Date()) {
+            if (meteo.sunriseIso && meteo.sunsetIso) {
+                const sr = new Date(meteo.sunriseIso).getTime();
+                const ss = new Date(meteo.sunsetIso).getTime();
+                const t = dateObj.getTime();
+                const windowMs = 45 * 60 * 1000;
+                if (t >= sr - windowMs && t <= sr + windowMs) return "dawn";
+                if (t > sr + windowMs && t < ss - windowMs) return "day";
+                if (t >= ss - windowMs && t <= ss + windowMs) return "dusk";
+                return "night";
+            }
+            const hour = dateObj.getHours();
+            if (hour >= 5.5 && hour < 7.5) return "dawn";
+            if (hour >= 7.5 && hour < 17.5) return "day";
+            if (hour >= 17.5 && hour < 19.2) return "dusk";
+            return "night";
+        }
+
+        function getPeriodForHour(hour) {
+            if (hour >= 5 && hour < 7) return "dawn";
+            if (hour >= 7 && hour < 17) return "day";
+            if (hour >= 17 && hour < 19) return "dusk";
+            return "night";
+        }
+
+        // --- CHARTS ---
+        function createGauge(ctxId) {
+            return new Chart(document.getElementById(ctxId), {
+                type: 'doughnut',
+                data: { datasets: [{ data: [0, 100], backgroundColor: ['#10b981', 'rgba(255,255,255,0.06)'], borderWidth: 0, circumference: 180, rotation: 270 }] },
+                options: { cutout: '84%', maintainAspectRatio: false, plugins: { tooltip: { enabled: false } } }
+            });
+        }
+        const tempChart = createGauge('tempChart');
+        const humChart = createGauge('humChart');
+
+        const historyChart = new Chart(document.getElementById('historyChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: 'Temp (°C)', borderColor: '#f59e0b', backgroundColor: 'rgba(245, 158, 11, 0.12)', data: [], fill: true, tension: 0.35, pointRadius: 2 },
+                    { label: 'Humidity (%)', borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.10)', data: [], fill: true, tension: 0.35, pointRadius: 2, yAxisID: 'y1' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    y: { type: 'linear', position: 'left', grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: 'rgba(255,255,255,0.8)' } },
+                    y1: { type: 'linear', position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { color: '#93c5fd' } },
+                    x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.75)', maxTicksLimit: 8 } }
+                },
+                plugins: { legend: { labels: { color: 'white' } } }
+            }
+        });
+
+        // --- ACCURATE WEATHER & SCENIC ANIMATIONS ---
+        function wmoToDescription(code, timePeriod) {
+            const period = timePeriod || getTimePeriod();
+            if (code === 0) {
+                if (period === "dawn") return { desc: "Clear Sunrise", icon: "🌅", theme: "clear" };
+                if (period === "dusk") return { desc: "Clear Sunset", icon: "🌇", theme: "clear" };
+                if (period === "night") return { desc: "Clear Night", icon: "🌙", theme: "clear" };
+                return { desc: "Clear Sky", icon: "☀️", theme: "clear" };
+            }
+            if (code === 1 || code === 2) {
+                return period === "night" ? { desc: "Partly Cloudy", icon: "☁️", theme: "clouds" } : { desc: "Partly Cloudy", icon: "⛅", theme: "clouds" };
+            }
+            if (code === 3) return { desc: "Overcast", icon: "☁️", theme: "clouds" };
+            if (code === 45 || code === 48) return { desc: "Foggy", icon: "🌫️", theme: "clouds" };
+            if (code >= 51 && code <= 57) return { desc: "Drizzle", icon: "🌦️", theme: "rain" };
+            if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return { desc: "Rain", icon: "🌧️", theme: "rain" };
+            if (code >= 95) return { desc: "Thunderstorm", icon: "⛈️", theme: "rain" };
+            return { desc: "Fair", icon: period === "night" ? "🌙" : "🌤️", theme: "clear" };
+        }
+
+        function createVanchiElement() {
+            const scene = document.createElement('div');
+            scene.className = 'vanchi-scene';
+            scene.innerHTML = `
+                <div class="vanchi-water"></div>
+                <div class="vanchi-craft">
+                    <svg viewBox="0 0 180 75" class="w-full h-full overflow-visible">
+                        <path d="M 10 46 Q 90 66 170 42 Q 145 55 90 56 Q 35 55 10 46 Z" fill="#451a03" stroke="#92400e" stroke-width="1.2"/>
+                        <path d="M 22 48 Q 90 59 156 46" fill="none" stroke="#d97706" stroke-width="1" opacity="0.6"/>
+                        <circle cx="72" cy="24" r="5" fill="#1e293b"/>
+                        <path d="M 67 30 L 77 30 L 75 45 L 65 45 Z" fill="#0f172a"/>
+                        <g class="vanchi-oar">
+                            <line x1="72" y1="33" x2="54" y2="62" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
+                            <ellipse cx="53" cy="63" rx="3.5" ry="6.5" transform="rotate(28 53 63)" fill="#92400e"/>
+                        </g>
+                    </svg>
+                </div>`;
+            return scene;
+        }
+
+        function applyAccurateThemeAndFx(wmoCode, windSpeed, cloudCover, lightningActive, activeTemp, isEspRaining) {
+            const period = getTimePeriod();
+            const isNight = period === "night";
+            const info = wmoToDescription(wmoCode, period);
+            const effectiveTheme = (lightningActive || isEspRaining) ? "rain" : info.theme;
+            const isHotSun = effectiveTheme === "clear" && !isNight && activeTemp !== null && activeTemp >= 31;
+
+            const body = document.getElementById('main-body');
+            body.className = "flex flex-col min-h-screen";
+            if (lightningActive || wmoCode >= 95) body.classList.add("theme-thunderstorm");
+            else if (effectiveTheme === "rain") body.classList.add(isNight ? "theme-rain-night" : `theme-rain-${period}`);
+            else if (effectiveTheme === "clouds") body.classList.add(`theme-clouds-${period}`);
+            else if (isHotSun) body.classList.add("theme-hot-day");
+            else body.classList.add(`theme-clear-${period}`);
+
+            lastWeatherFxArgs = { wmoCode, windSpeed, cloudCover, lightningActive, activeTemp, isEspRaining };
+            const fx = document.getElementById('weather-fx');
+            fx.innerHTML = "";
+            const frag = document.createDocumentFragment();
+            const isSmall = window.innerWidth <= 640;
+            const scale = isSmall ? 0.55 : 1;
+
+            if (isNight && effectiveTheme !== "rain" && cloudCover < 75) {
+                const starCount = Math.round((cloudCover > 30 ? 30 : 65) * scale);
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const sz = 1 + Math.random() * 1.5;
+                    star.style.width = sz + 'px'; star.style.height = sz + 'px';
+                    star.style.top = Math.random() * 62 + 'vh'; star.style.left = Math.random() * 100 + 'vw';
+                    star.style.animationDuration = (2.5 + Math.random() * 3.5) + 's';
+                    star.style.animationDelay = (Math.random() * 4) + 's';
+                    frag.appendChild(star);
+                }
+            }
+
+            if (effectiveTheme === "clear") {
+                if (isNight) {
+                    const halo = document.createElement('div'); halo.className = 'moon-halo'; frag.appendChild(halo);
+                    const moon = document.createElement('div'); moon.className = 'moon-disc'; frag.appendChild(moon);
+                } else if (isHotSun) {
+                    const corona = document.createElement('div'); corona.className = 'red-hot-corona'; frag.appendChild(corona);
+                    const hotSun = document.createElement('div'); hotSun.className = 'red-hot-sun'; frag.appendChild(hotSun);
+                } else {
+                    const sun = document.createElement('div'); sun.className = 'sun-orb';
+                    if (period === "dawn" || period === "dusk") sun.style.opacity = '0.55';
+                    frag.appendChild(sun);
+                }
+            }
+
+            if (effectiveTheme === "clouds" || cloudCover >= 45) {
+                const isFog = (wmoCode === 45 || wmoCode === 48);
+                const wispCount = Math.max(2, Math.round((isFog ? 7 : Math.ceil(cloudCover / 22)) * scale));
+                for (let i = 0; i < wispCount; i++) {
+                    const wisp = document.createElement('div');
+                    wisp.className = 'cloud-wisp';
+                    wisp.style.top = (isFog ? (25 + Math.random() * 65) : (4 + Math.random() * 42)) + 'vh';
+                    wisp.style.left = (Math.random() * 65) + 'vw';
+                    wisp.style.width = ((isSmall ? 140 : 240) + Math.random() * 200) + 'px';
+                    if (isFog) wisp.style.opacity = '0.16';
+                    wisp.style.animationDuration = (16 + Math.random() * 10) + 's';
+                    wisp.style.animationDelay = (Math.random() * 4) + 's';
+                    frag.appendChild(wisp);
+                }
+            }
+
+            if (effectiveTheme === "rain" || wmoCode >= 51 || isEspRaining) {
+                const isHeavy = wmoCode >= 63 || wmoCode >= 81 || wmoCode >= 95;
+                const isDrizzle = wmoCode >= 51 && wmoCode <= 57;
+                const dropCount = Math.round((isHeavy ? 60 : isDrizzle ? 22 : 40) * scale);
+                const windAngle = Math.min(18, Math.round(windSpeed * 0.45));
+                const driftVw = (windAngle * 0.4).toFixed(1) + 'vw';
+                for (let i = 0; i < dropCount; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'rain-drop';
+                    drop.style.left = Math.random() * 100 + 'vw';
+                    drop.style.width = isDrizzle ? '1px' : '2px';
+                    drop.style.height = (isDrizzle ? 28 : isHeavy ? 62 : 44) + 'px';
+                    drop.style.setProperty('--rain-angle', `-${windAngle}deg`);
+                    drop.style.setProperty('--rain-drift', driftVw);
+                    drop.style.animationDuration = (isDrizzle ? 0.95 : isHeavy ? 0.55 : 0.72) + Math.random() * 0.35 + 's';
+                    drop.style.animationDelay = (Math.random() * 2) + 's';
+                    frag.appendChild(drop);
+                }
+                frag.appendChild(createVanchiElement());
+                if (wmoCode >= 95 || lightningActive) {
+                    const flash = document.createElement('div'); flash.className = 'lightning-overlay'; frag.appendChild(flash);
+                }
+            }
+
+            if (windSpeed > 18) {
+                const lineCount = Math.max(3, Math.round(Math.min(10, windSpeed / 4) * scale));
+                for (let i = 0; i < lineCount; i++) {
+                    const line = document.createElement('div');
+                    line.className = 'wind-line';
+                    line.style.top = Math.random() * 90 + 'vh';
+                    line.style.width = ((isSmall ? 40 : 70) + Math.random() * 110) + 'px';
+                    line.style.animationDuration = Math.max(1.2, 3.2 - windSpeed * 0.03) + Math.random() + 's';
+                    line.style.animationDelay = (Math.random() * 2) + 's';
+                    frag.appendChild(line);
+                }
+            }
+            fx.appendChild(frag);
+        }
+
+        // --- SENSOR CROSS-CHECK & PARAMETER DETAIL MODAL ---
+        function checkSensorTolerance(key, espVal, refVal) {
+            if (espVal === null || espVal === undefined) return { fromEsp: false, anomaly: false, note: "" };
+            const rule = COMPATIBLE_TOLERANCE[key];
+            if (!rule) return { fromEsp: true, anomaly: false, note: "Verified campus hardware reading." };
+
+            const outOfBounds = espVal < rule.minValid || espVal > rule.maxValid;
+            const diff = (refVal !== null && refVal !== undefined) ? Math.abs(espVal - refVal) : 0;
+            const exceedsDiff = (refVal !== null && refVal !== undefined) && diff > rule.maxDiff;
+
+            if (outOfBounds || exceedsDiff) {
+                return {
+                    fromEsp: true,
+                    anomaly: true,
+                    note: outOfBounds
+                        ? `⚠️ Possible sensor malfunction: Value (${espVal}${rule.unit}) outside valid range.`
+                        : `⚠️ Calibration drift detected: Differs by ${diff.toFixed(1)}${rule.unit} from regional baseline (tolerance ±${rule.maxDiff}${rule.unit}).`
+                };
+            }
+            return {
+                fromEsp: true,
+                anomaly: false,
+                note: refVal !== null && refVal !== undefined
+                    ? `✓ Verified against regional baseline (Δ ${diff.toFixed(1)}${rule.unit}, within ±${rule.maxDiff}${rule.unit}).`
+                    : `✓ Live ESP32 hardware reading active.`
+            };
+        }
+
+        window.showParamDetail = function(key) {
+            const meta = SENSOR_INFO[key];
+            if (!meta) return;
+
+            let valStr = "--";
+            let isEsp = false;
+            let espRaw = null;
+            let refRaw = null;
+
+            if (key === "temperature") {
+                isEsp = espOnline && espSensor.temperature !== null;
+                espRaw = isEsp ? espSensor.temperature : null; refRaw = meteo.temperature;
+                valStr = formatTemp(isEsp ? espRaw : refRaw, 1);
+            } else if (key === "humidity") {
+                isEsp = espOnline && espSensor.humidity !== null;
+                espRaw = isEsp ? espSensor.humidity : null; refRaw = meteo.humidity;
+                const v = isEsp ? espRaw : refRaw;
+                valStr = v !== null ? `${Math.round(v)}%` : "--%";
+            } else if (key === "uv") {
+                isEsp = espOnline && espSensor.uv !== null;
+                espRaw = isEsp ? espSensor.uv : null; refRaw = meteo.uv;
+                const v = isEsp ? espRaw : refRaw;
+                valStr = v !== null ? v.toFixed(1) : "--";
+            } else if (key === "aqi") {
+                isEsp = espOnline && espSensor.aqi !== null;
+                espRaw = isEsp ? espSensor.aqi : null; refRaw = meteo.aqi;
+                const v = isEsp ? espRaw : refRaw;
+                valStr = v !== null ? `${Math.round(v)} AQI` : "--";
+            } else if (key === "pressure") {
+                isEsp = espOnline && espSensor.pressure !== null;
+                espRaw = isEsp ? espSensor.pressure : null; refRaw = meteo.pressure;
+                const v = isEsp ? espRaw : refRaw;
+                valStr = v !== null ? `${Math.round(v)} hPa` : "-- hPa";
+            } else if (key === "rain_gauge") {
+                isEsp = espOnline && espSensor.rainGauge !== null;
+                const v = isEsp ? espSensor.rainGauge : meteo.precipMm;
+                valStr = v !== null ? `${Number(v).toFixed(1)} mm` : "0.0 mm";
+            } else if (key === "lightning") {
+                const l = parseLightningStatus();
+                isEsp = l.fromSensor;
+                valStr = l.detected ? "Thunderstorm Risk" : "Clear";
+            }
+
+            const sensorName = espSensor.sensorNames?.[key] || meta.defaultSensorName;
+            document.getElementById('pm-icon').textContent = meta.icon;
+            document.getElementById('pm-title').textContent = meta.title;
+            document.getElementById('pm-value').textContent = valStr;
+
+            const howWrap = document.getElementById('pm-how-wrap');
+            const box = document.getElementById('pm-crosscheck-box');
+
+            if (isEsp) {
+                document.getElementById('pm-source-badge').textContent = `● Sensor: ${sensorName}`;
+                document.getElementById('pm-source-badge').className = "text-xs text-emerald-300 font-semibold mt-0.5";
+                document.getElementById('pm-origin').textContent = `Measured at Nirmala College campus via ${sensorName}.`;
+                howWrap.classList.remove('hidden');
+                document.getElementById('pm-how').textContent = meta.howItWorks;
+
+                if (key !== "lightning" && key !== "rain_gauge") {
+                    const check = checkSensorTolerance(key, espRaw, refRaw);
+                    box.classList.remove('hidden');
+                    box.textContent = check.note;
+                    box.className = check.anomaly
+                        ? "rounded-xl p-3 border text-[11px] font-medium bg-red-500/20 border-red-400/50 text-red-100"
+                        : "rounded-xl p-3 border text-[11px] font-medium bg-emerald-500/15 border-emerald-400/40 text-emerald-100";
+                } else {
+                    box.classList.add('hidden');
+                }
+            } else {
+                document.getElementById('pm-source-badge').textContent = "Regional Meteorological Station Data";
+                document.getElementById('pm-source-badge').className = "text-xs text-sky-300 font-semibold mt-0.5";
+                document.getElementById('pm-origin').textContent = meta.openSourceOrigin;
+                howWrap.classList.add('hidden');
+                box.classList.add('hidden');
+            }
+
+            document.getElementById('pm-why').textContent = meta.whyItMatters;
+            document.getElementById('param-modal-overlay').classList.add('visible');
+        };
+
+        window.closeParamModal = function() {
+            document.getElementById('param-modal-overlay').classList.remove('visible');
+        };
+        window.handleParamOverlayClick = function(e) {
+            if (e.target && e.target.id === 'param-modal-overlay') closeParamModal();
+        };
+
+        // --- TOP ACTION ALERTS + WITTY BANNER ---
+        function pickDeterministic(arr) { return arr[new Date().getHours() % arr.length]; }
+
+        function getContextCategory(temp, wmoCode, precipProb, lightningDetected, windSpeed, isEspRaining) {
+            const ernAlert = keralaGovAlerts.ernakulam;
+            if (ernAlert && ernAlert.level === "red") return "redAlert";
+            if (lightningDetected || windSpeed >= 25 || wmoCode >= 95) return "windStorm";
+            if ([63, 65, 67, 81, 82].includes(wmoCode) || (espSensor.rainGauge !== null && espSensor.rainGauge >= 5)) return "heavyRain";
+            if (isEspRaining || [51, 53, 55, 61, 80].includes(wmoCode) || precipProb >= 60) return "lightRain";
+            if (temp !== null && temp >= STANDARD_THRESHOLDS.tempMax) return "scorching";
+            const hr = new Date().getHours();
+            if (hr >= 5 && hr < 11) return "morning";
+            return "pleasant";
+        }
+
+        function renderTopActionChips(temp, uv, wmoCode, precipProb, lightningDetected, isEspRaining) {
+            const container = document.getElementById('top-action-alerts');
+            const chips = [];
+            const ernAlert = keralaGovAlerts.ernakulam;
+
+            if (ernAlert && ernAlert.level === "red") {
+                chips.push({ text: "🚨 RED ALERT · STAY INDOORS", cls: "bg-red-600/80 border-red-400 text-white animate-pulse" });
+            } else if (ernAlert && ernAlert.level === "orange") {
+                chips.push({ text: "🟠 ORANGE ALERT · BE PREPARED", cls: "bg-orange-600/75 border-orange-400 text-white" });
+            }
+
+            if (lightningDetected) {
+                chips.push({ text: "⚡ THUNDERSTORM ALERT", cls: "bg-purple-600/75 border-purple-400 text-white animate-pulse" });
+            }
+
+            if ([63, 65, 67, 81, 82].includes(wmoCode) || (espSensor.rainGauge !== null && espSensor.rainGauge >= 5)) {
+                chips.push({ text: "🌧️ HEAVY RAINFALL · RAINCOAT ADVISED", cls: "bg-blue-600/80 border-blue-400 text-white" });
+            } else if (isEspRaining || [51, 53, 55, 61, 80].includes(wmoCode) || precipProb >= 55) {
+                chips.push({ text: "☔ TAKE AN UMBRELLA", cls: "bg-sky-600/70 border-sky-400 text-white" });
+            }
+
+            if ((temp !== null && temp >= 32) || (uv !== null && uv >= 6)) {
+                chips.push({ text: "💧 STAY HYDRATED · CARRY WATER", cls: "bg-amber-600/75 border-amber-400 text-white" });
+            }
+
+            container.innerHTML = chips.map(c =>
+                `<span class="px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-black tracking-wide uppercase border shadow ${c.cls}">${c.text}</span>`
+            ).join('');
+        }
+
+        // --- PURE GREEN / RED ESP LIGHT (NO TEXT) ---
+        function evaluateEspOnline() {
+            const freshTime = espLastSeenMs > 0 && (Date.now() - espLastSeenMs) <= ESP_TIMEOUT_MS;
+            espOnline = !isCustomCity && freshTime && (espIsOnlineFlag !== false);
+            const light = document.getElementById('esp-light');
+            if (espOnline) {
+                light.className = "esp-light esp-light-green";
+                light.title = "Campus ESP32 Sensor Online (within 30m)";
+            } else {
+                light.className = "esp-light esp-light-red";
+                light.title = "Campus ESP32 Sensor Offline (> 30m)";
+            }
+        }
+
+        function setSensorDot(elId, fromEsp) {
+            const el = document.getElementById(elId);
+            if (el) el.classList.toggle('hidden', !fromEsp);
+        }
+
+        function parseLightningStatus() {
+            if (espOnline && espSensor.thunderstorm !== null && espSensor.thunderstorm !== undefined) {
+                const raw = espSensor.thunderstorm;
+                let detected = false, detail = "No thunderstorm activity detected";
+                if (typeof raw === "boolean") detected = raw;
+                else if (typeof raw === "number") { detected = raw > 0; if (detected) detail = `${raw} lightning strike${raw > 1 ? 's' : ''} detected near campus.`; }
+                else if (typeof raw === "string") {
+                    const s = raw.trim().toLowerCase();
+                    detected = s === "true" || s === "1" || s === "detected" || s === "storm" || s === "active" || s === "yes";
+                    if (detected) detail = `Campus thunderstorm sensor alert: ${raw}`;
+                }
+                if (detected && espSensor.lightningDistance !== null) detail = `Estimated strike distance: ${espSensor.lightningDistance} km from campus.`;
+                return { detected, detail, fromSensor: true };
+            }
+            const stormCode = meteo.wmoCode >= 95;
+            return {
+                detected: stormCode,
+                detail: stormCode ? "Thunderstorm cells with lightning risk detected nearby. Unplug sensitive electronics & stay indoors." : "No thunderstorm activity nearby.",
+                fromSensor: false
+            };
+        }
+
+        function resolveVerifiedMetric(key, espVal, refVal) {
+            if (!espOnline || espVal === null || espVal === undefined) return { val: refVal, fromEsp: false };
+            const check = checkSensorTolerance(key, espVal, refVal);
+            if (check.anomaly && refVal !== null && refVal !== undefined) return { val: refVal, fromEsp: false };
+            return { val: espVal, fromEsp: true };
+        }
+
+        function renderUnifiedDashboard() {
+            evaluateEspOnline();
+
+            const tRes = resolveVerifiedMetric("temperature", espSensor.temperature, meteo.temperature);
+            const hRes = resolveVerifiedMetric("humidity", espSensor.humidity, meteo.humidity);
+            const uvRes = resolveVerifiedMetric("uv", espSensor.uv, meteo.uv);
+            const pRes = resolveVerifiedMetric("pressure", espSensor.pressure, meteo.pressure);
+            const aqiRes = resolveVerifiedMetric("aqi", espSensor.aqi, meteo.aqi);
+
+            const activeTemp = tRes.val;
+            const activeHum = hRes.val;
+            const activeUv = uvRes.val;
+            const activePressure = pRes.val;
+            const activeAqi = aqiRes.val;
+            const lightning = parseLightningStatus();
+            const isEspRaining = espOnline && (Boolean(espSensor.rainDetected) || (espSensor.rainGauge !== null && espSensor.rainGauge > 0));
+
+            setSensorDot('src-temp', tRes.fromEsp);
+            setSensorDot('src-hum', hRes.fromEsp);
+            setSensorDot('src-uv', uvRes.fromEsp);
+            setSensorDot('src-aqi', aqiRes.fromEsp);
+
+            document.getElementById('hero-subtitle').textContent = `${activeZoneName} · Weather Overview`;
+
+            document.getElementById('temp-display').textContent = formatTemp(activeTemp, 1);
+            if (activeTemp !== null) {
+                const clampedT = Math.min(50, Math.max(0, activeTemp));
+                tempChart.data.datasets[0].backgroundColor[0] = activeTemp >= 34 ? '#ef4444' : (activeTemp >= 28 ? '#f59e0b' : '#10b981');
+                tempChart.data.datasets[0].data = [clampedT, 50 - clampedT];
+                tempChart.update();
+            }
+
+            document.getElementById('hum-display').textContent = activeHum !== null ? `${Math.round(activeHum)}%` : '--%';
+            if (activeHum !== null) {
+                const clampedH = Math.min(100, Math.max(0, activeHum));
+                humChart.data.datasets[0].data = [clampedH, 100 - clampedH];
+                humChart.update();
+            }
+
+            document.getElementById('uv-display').textContent = activeUv !== null ? activeUv.toFixed(1) : '--';
+            let uvLevel = 'Low', uvColor = 'text-emerald-300';
+            if (activeUv >= 11) { uvLevel = 'Extreme'; uvColor = 'text-purple-300'; }
+            else if (activeUv >= 8) { uvLevel = 'Very High'; uvColor = 'text-red-300'; }
+            else if (activeUv >= 6) { uvLevel = 'High'; uvColor = 'text-orange-300'; }
+            else if (activeUv >= 3) { uvLevel = 'Moderate'; uvColor = 'text-amber-300'; }
+            const uvEl = document.getElementById('uv-level');
+            uvEl.textContent = activeUv !== null ? uvLevel : '--';
+            uvEl.className = `text-[10px] sm:text-xs font-semibold uppercase tracking-widest mt-1 ${uvColor}`;
+
+            document.getElementById('aqi-display').textContent = activeAqi !== null ? Math.round(activeAqi) : '--';
+            let aqiLbl = 'Good', aqiCol = 'text-emerald-300';
+            if (activeAqi > 150) { aqiLbl = 'Unhealthy'; aqiCol = 'text-red-400'; }
+            else if (activeAqi > 100) { aqiLbl = 'Sensitive'; aqiCol = 'text-orange-300'; }
+            else if (activeAqi > 50) { aqiLbl = 'Moderate'; aqiCol = 'text-amber-300'; }
+            const aqiEl = document.getElementById('aqi-label');
+            aqiEl.textContent = activeAqi !== null ? aqiLbl : '--';
+            aqiEl.className = `text-[10px] sm:text-xs font-semibold uppercase tracking-widest mt-1 ${aqiCol}`;
+
+            document.getElementById('pressure-display').textContent = activePressure !== null ? Math.round(activePressure) : '--';
+
+            // Rain Gauge pill (shown when ESP pushes rain_gauge or rain > 0)
+            const rainPill = document.getElementById('rain-pill-btn');
+            if (espOnline && espSensor.rainGauge !== null) {
+                rainPill.classList.remove('hidden');
+                document.getElementById('rain-gauge-display').textContent = Number(espSensor.rainGauge).toFixed(1);
+            } else {
+                rainPill.classList.add('hidden');
+            }
+
+            // Lightning Alert Banner
+            const lBanner = document.getElementById('lightning-alert-banner');
+            if (lightning.detected) {
+                lBanner.classList.remove('hidden');
+                document.getElementById('lightning-banner-title').textContent = lightning.fromSensor
+                    ? "⚡ CAMPUS THUNDERSTORM SENSOR ALERT"
+                    : "⚡ THUNDERSTORM & LIGHTNING RISK NEARBY";
+                document.getElementById('lightning-banner-msg').textContent = lightning.detail;
+            } else {
+                lBanner.classList.add('hidden');
+            }
+
+            // Top Action Chips & Summary Banner
+            renderTopActionChips(activeTemp, activeUv, meteo.wmoCode, meteo.precipProb, lightning.detected, isEspRaining);
+
+            const period = getTimePeriod();
+            const weatherInfo = wmoToDescription(meteo.wmoCode, period);
+            document.getElementById('warning-emoji').textContent = lightning.detected ? "⛈️" : isEspRaining ? "🌧️" : weatherInfo.icon;
+            document.getElementById('ow-desc').textContent = lightning.detected ? "Thunderstorm" : isEspRaining ? "Rain" : weatherInfo.desc;
+            const feelsLike = (activeTemp !== null && activeHum !== null) ? calculateHeatIndex(activeTemp, activeHum) : meteo.apparentTemp;
+            document.getElementById('ow-feels-line').textContent = `Feels like ${formatTemp(feelsLike, 1)} · Rain ${meteo.precipProb ?? 0}%`;
+
+            const cat = getContextCategory(activeTemp, meteo.wmoCode, meteo.precipProb, lightning.detected, meteo.windSpeed, isEspRaining);
+            const summaryLine = pickDeterministic(ALERT_SAMPLES[cat]);
+            document.getElementById('warning-msg').textContent = summaryLine;
+
+            // Update Newspaper Lead Story
+            document.getElementById('newspaper-date').textContent = new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('newspaper-condition-line').textContent = `${activeZoneName}: ${formatTemp(activeTemp, 1)} · ${weatherInfo.desc}`;
+            document.getElementById('newspaper-lead-title').textContent = keralaGovAlerts.ernakulam?.level === "red"
+                ? "Ernakulam Collector Issues Red Alert Advisory"
+                : `${weatherInfo.desc} Over Muvattupuzha & Kerala`;
+            document.getElementById('newspaper-lead-body').textContent = summaryLine;
+
+            document.getElementById('detail-dew').textContent = formatTemp(calculateDewPoint(activeTemp, activeHum), 1);
+            document.getElementById('detail-feels').textContent = formatTemp(feelsLike, 1);
+            document.getElementById('detail-solar').textContent = meteo.solarRad !== null ? `${Math.round(meteo.solarRad)} W/m²` : '-- W/m²';
+            document.getElementById('detail-pm').textContent = (meteo.pm25 !== null && meteo.pm10 !== null) ? `${meteo.pm25.toFixed(1)} / ${meteo.pm10.toFixed(1)}` : '--';
+
+            applyAccurateThemeAndFx(meteo.wmoCode, meteo.windSpeed, meteo.cloudCover, lightning.detected, activeTemp, isEspRaining);
+        }
+
+        // --- CITY SEARCH ---
+        window.searchZoneCity = async function() {
+            const input = document.getElementById('city-search-input');
+            const queryText = input.value.trim();
+            if (!queryText) return;
+            try {
+                const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(queryText)}&count=1&language=en&format=json`);
+                const data = await res.json();
+                if (data.results?.length) {
+                    const p = data.results[0];
+                    activeLat = p.latitude; activeLon = p.longitude;
+                    activeZoneName = `${p.name}${p.admin1 ? ', ' + p.admin1 : ''}`;
+                    isCustomCity = true;
+                    document.getElementById('campus-reset-btn').classList.remove('hidden');
+                    document.getElementById('radar-zone-name').textContent = p.name;
+                    input.value = "";
+                    if (radarInitialized) renderRadarIframe();
+                    await Promise.all([fetchForecast(), fetchAirQuality()]);
+                    showToast(`Showing weather for ${activeZoneName}`, "success", true);
+                } else {
+                    showToast(`Place "${queryText}" not found.`, "error", true);
+                }
+            } catch {
+                showToast("Location search unavailable.", "error", true);
+            }
+        };
+
+        window.resetToCampus = async function() {
+            activeLat = CAMPUS_LAT; activeLon = CAMPUS_LON; activeZoneName = CAMPUS_NAME;
+            isCustomCity = false;
+            document.getElementById('campus-reset-btn').classList.add('hidden');
+            document.getElementById('radar-zone-name').textContent = "Muvattupuzha";
+            if (radarInitialized) renderRadarIframe();
+            await Promise.all([fetchForecast(), fetchAirQuality()]);
+        };
+
+        document.getElementById('city-search-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') searchZoneCity();
+        });
+
+        // --- KERALA 14-DISTRICT ALERTS + LEAFLET MAP ---
+        function computeDistrictSeverity(wmoCode, tempC, windSpeed, precipMm) {
+            if (wmoCode >= 95 || precipMm >= 12 || windSpeed >= 45) return "red";
+            if ([65, 67, 82].includes(wmoCode) || precipMm >= 4 || tempC >= 37) return "orange";
+            if ([51, 53, 55, 61, 63, 80, 81].includes(wmoCode) || precipMm >= 0.5 || tempC >= 34) return "yellow";
+            return "green";
+        }
+
+        function initOrUpdateKeralaMap(districtStates) {
+            const mapEl = document.getElementById('kerala-leaflet-map');
+            if (!mapEl || typeof L === 'undefined') return;
+
+            if (!keralaMap) {
+                keralaMap = L.map('kerala-leaflet-map', { zoomControl: true }).setView([10.35, 76.4], 7);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(keralaMap);
+            }
+
+            keralaMarkers.forEach(m => keralaMap.removeLayer(m));
+            keralaMarkers = [];
+
+            const colorHex = { red: "#ef4444", orange: "#f97316", yellow: "#eab308", green: "#22c55e" };
+            districtStates.forEach(ds => {
+                const circle = L.circleMarker([ds.lat, ds.lon], {
+                    radius: ds.key === "ernakulam" ? 13 : 10,
+                    color: "#ffffff",
+                    weight: ds.key === "ernakulam" ? 2.5 : 1.5,
+                    fillColor: colorHex[ds.level],
+                    fillOpacity: 0.85
+                }).addTo(keralaMap);
+
+                circle.bindPopup(`
+                    <div style="font-family: Inter, sans-serif; color: #0f172a; min-width: 145px;">
+                        <strong>${ds.name}</strong><br>
+                        <span style="text-transform:uppercase; font-weight:700; color:${colorHex[ds.level]}">${ds.level} alert</span><br>
+                        Temp: ${ds.tempStr}<br>
+                        ${ds.note ? `<small>${ds.note}</small>` : ''}
+                    </div>
+                `);
+                keralaMarkers.push(circle);
+            });
+        }
+
+        function renderKeralaAlertsUI() {
+            const grid = document.getElementById('kerala-districts-grid');
+            const banner = document.getElementById('collector-alert-banner');
+            const noticeBox = document.getElementById('ernakulam-notice-box');
+            const newsCollectorBox = document.getElementById('newspaper-collector-box');
+
+            const ernOverride = keralaGovAlerts.ernakulam;
+            if (ernOverride && ernOverride.level && ernOverride.level !== "green") {
+                const isRed = ernOverride.level === "red";
+                const isOrange = ernOverride.level === "orange";
+                banner.className = `glass px-4 sm:px-5 py-3 border-l-4 flex flex-wrap items-center justify-between gap-2 cursor-pointer ${
+                    isRed ? 'border-red-500 bg-red-950/65' : isOrange ? 'border-orange-500 bg-orange-950/55' : 'border-yellow-400 bg-yellow-950/50'
+                }`;
+                banner.classList.remove('hidden');
+                document.getElementById('collector-banner-icon').textContent = isRed ? "🚨" : isOrange ? "🟠" : "🟡";
+                document.getElementById('collector-banner-title').textContent = `GOV OF KERALA · ERNAKULAM ${ernOverride.level.toUpperCase()} ALERT`;
+                document.getElementById('collector-banner-msg').textContent = ernOverride.message || "Official District Collector weather alert active for Ernakulam.";
+                noticeBox.textContent = ernOverride.message || "Active District Collector advisory.";
+                noticeBox.className = `p-3 rounded-xl border text-xs leading-relaxed ${
+                    isRed ? 'bg-red-500/20 border-red-400/50 text-red-100' : isOrange ? 'bg-orange-500/20 border-orange-400/50 text-orange-100' : 'bg-yellow-500/20 border-yellow-400/50 text-yellow-100'
+                }`;
+                newsCollectorBox.innerHTML = `<strong class="text-red-700 uppercase">${ernOverride.level} ALERT:</strong> ${ernOverride.message || 'Official advisory active.'}`;
+            } else {
+                banner.classList.add('hidden');
+                noticeBox.textContent = "No special District Collector warning active for Ernakulam.";
+                noticeBox.className = "p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white/85 leading-relaxed";
+                newsCollectorBox.textContent = "No special Collector Red Alert currently active for Ernakulam.";
+            }
+
+            if (!keralaLiveWeather.length) return;
+
+            const styleMap = {
+                red: "bg-red-500/20 border-red-400/60 text-red-100",
+                orange: "bg-orange-500/20 border-orange-400/60 text-orange-100",
+                yellow: "bg-yellow-500/20 border-yellow-400/55 text-yellow-100",
+                green: "bg-emerald-500/12 border-emerald-400/30 text-emerald-100"
+            };
+            const dotMap = { red: "bg-red-500", orange: "bg-orange-400", yellow: "bg-yellow-400", green: "bg-emerald-400" };
+
+            const districtStates = [];
+            grid.innerHTML = KERALA_DISTRICTS.map((dist, idx) => {
+                const live = keralaLiveWeather[idx]?.current || {};
+                const govOverride = keralaGovAlerts[dist.key];
+                const autoLevel = computeDistrictSeverity(live.weather_code ?? 0, live.temperature_2m ?? 28, live.wind_speed_10m ?? 0, live.precipitation ?? 0);
+                const level = (govOverride && govOverride.level) ? govOverride.level : autoLevel;
+                const isErn = dist.key === "ernakulam";
+                const info = wmoToDescription(live.weather_code ?? 0, getTimePeriod());
+                const tempStr = live.temperature_2m !== undefined ? formatTemp(live.temperature_2m, 0) : '--';
+
+                districtStates.push({ ...dist, level, tempStr, note: govOverride?.message || info.desc });
+
+                return `
+                    <div class="rounded-xl p-2.5 border ${styleMap[level]} ${isErn ? 'ring-2 ring-white/40' : ''}">
+                        <div class="flex items-center justify-between gap-1 mb-1">
+                            <span class="text-[11px] font-bold truncate">${dist.name}${isErn ? ' ★' : ''}</span>
+                            <span class="w-2 h-2 rounded-full ${dotMap[level]} shrink-0"></span>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] opacity-90">
+                            <span>${info.icon} ${tempStr}</span>
+                            <span class="uppercase font-mono text-[9px] font-bold">${level}</span>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            // Update Newspaper District Brief
+            const briefEl = document.getElementById('newspaper-district-brief');
+            const badgeColor = { red: "text-red-700", orange: "text-orange-700", yellow: "text-amber-700", green: "text-emerald-700" };
+            briefEl.innerHTML = districtStates.map(ds => `
+                <div class="flex justify-between items-center border-b border-zinc-200 pb-1">
+                    <span class="font-semibold text-zinc-800">${ds.name}</span>
+                    <span class="font-mono font-bold uppercase text-[10px] ${badgeColor[ds.level]}">${ds.level} (${ds.tempStr})</span>
+                </div>
+            `).join('');
+
+            initOrUpdateKeralaMap(districtStates);
+        }
+
+        async function fetchKeralaDistricts() {
+            try {
+                const lats = KERALA_DISTRICTS.map(d => d.lat).join(',');
+                const lons = KERALA_DISTRICTS.map(d => d.lon).join(',');
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,precipitation,wind_speed_10m&timezone=auto`;
+                const res = await fetch(url);
+                const data = await res.json();
+                keralaLiveWeather = Array.isArray(data) ? data : [data];
+                renderKeralaAlertsUI();
+            } catch {}
+        }
+
+        // --- NEWSPAPER WEATHER NEWS ---
+        function renderWeatherNews() {
+            const listEl = document.getElementById('weather-news-list');
+            const filtered = newsRegionFilter === "All"
+                ? weatherNewsArticles
+                : weatherNewsArticles.filter(a => a.region === newsRegionFilter);
+
+            if (!filtered.length) {
+                listEl.innerHTML = '<p class="text-xs text-zinc-500 col-span-2 text-center py-6">No headlines cached for this section yet.</p>';
+                return;
+            }
+            listEl.innerHTML = filtered.map(item => `
+                <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="block bg-white hover:bg-amber-50/60 transition-colors rounded-xl p-4 border border-zinc-300 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-zinc-900 text-white font-bold">${item.region}</span>
+                        <span class="text-[10px] text-zinc-500">${item.pubDate ? new Date(item.pubDate).toLocaleDateString() : ''}</span>
+                    </div>
+                    <p class="font-newspaper font-bold text-base text-zinc-900 leading-snug">${item.title}</p>
+                    <p class="text-[11px] text-blue-700 font-semibold mt-2">Read full report →</p>
+                </a>
+            `).join('');
+        }
+
+        window.filterWeatherNews = function(region) {
+            newsRegionFilter = region;
+            document.querySelectorAll('.news-filter-btn').forEach(b => {
+                const active = b.dataset.region === region;
+                b.className = active
+                    ? "px-3 py-1 rounded-full text-xs font-bold bg-zinc-900 text-white news-filter-btn cursor-pointer"
+                    : "px-3 py-1 rounded-full text-xs font-bold bg-zinc-200 text-zinc-800 hover:bg-zinc-300 news-filter-btn cursor-pointer";
+            });
+            renderWeatherNews();
+        };
+
+        // --- FIREBASE EMAIL AUTHENTICATION ---
+        const emailAuthOverlay = document.getElementById('email-auth-overlay');
+        const authEmailInput = document.getElementById('auth-email-input');
+        const authPassInput = document.getElementById('auth-password-input');
+        const authErrEl = document.getElementById('email-auth-error');
+        const authSubmitBtn = document.getElementById('email-auth-submit');
+        const authCancelBtn = document.getElementById('email-auth-cancel');
+
+        onAuthStateChanged(auth, (user) => {
+            const badge = document.getElementById('current-auth-user');
+            if (user && user.email) {
+                badge.textContent = `Signed in: ${user.email}`;
+                badge.classList.remove('hidden');
+                authEmailInput.value = user.email;
+            } else {
+                badge.classList.add('hidden');
+            }
+        });
+
+        function requireEmailAuth(subtitleText) {
+            if (auth.currentUser) return Promise.resolve(true);
+
+            document.getElementById('email-auth-subtitle').textContent = subtitleText;
+            authErrEl.classList.add('hidden');
+            authPassInput.value = "";
+            emailAuthOverlay.classList.add('visible');
+            setTimeout(() => authEmailInput.focus(), 100);
+
+            return new Promise((resolve) => {
+                const cleanup = (ok) => {
+                    emailAuthOverlay.classList.remove('visible');
+                    authSubmitBtn.removeEventListener('click', onSubmit);
+                    authCancelBtn.removeEventListener('click', onCancel);
+                    resolve(ok);
+                };
+
+                const onSubmit = async () => {
+                    const email = authEmailInput.value.trim();
+                    const pass = authPassInput.value;
+                    if (!email || !pass) {
+                        authErrEl.textContent = "Please enter both email and password.";
+                        authErrEl.classList.remove('hidden');
+                        return;
+                    }
+                    authSubmitBtn.disabled = true;
+                    authSubmitBtn.textContent = "Verifying...";
+                    try {
+                        await signInWithEmailAndPassword(auth, email, pass);
+                        authSubmitBtn.disabled = false;
+                        authSubmitBtn.textContent = "Verify & Proceed";
+                        cleanup(true);
+                    } catch (err) {
+                        authSubmitBtn.disabled = false;
+                        authSubmitBtn.textContent = "Verify & Proceed";
+                        authErrEl.textContent = err.code === 'auth/operation-not-allowed'
+                            ? "Enable Email/Password sign-in in Firebase Console -> Authentication."
+                            : "Authentication failed — check email & password.";
+                        authErrEl.classList.remove('hidden');
+                    }
+                };
+                const onCancel = () => cleanup(false);
+
+                authSubmitBtn.addEventListener('click', onSubmit);
+                authCancelBtn.addEventListener('click', onCancel);
+            });
+        }
+
+        window.sendAdminPasswordReset = async function() {
+            const email = authEmailInput.value.trim();
+            if (!email) {
+                authErrEl.textContent = "Enter your admin email first to send a reset link.";
+                authErrEl.classList.remove('hidden');
+                return;
+            }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showToast(`Password reset email sent to ${email}`, "success", true);
+            } catch {
+                showToast("Could not send password reset email.", "error", true);
+            }
+        };
+
+        window.publishCollectorAlert = async function() {
+            if (!(await requireEmailAuth("Authenticate with your admin email to publish an Ernakulam Collector alert."))) return;
+            const level = document.getElementById('collector-level-select').value;
+            const message = document.getElementById('collector-msg-input').value.trim();
+            try {
+                await set(ref(db, 'kerala_weather/district_collector_alerts/ernakulam'), {
+                    level,
+                    message: message || (level === "green" ? "All clear in Ernakulam." : `District Collector ${level.toUpperCase()} alert issued for Ernakulam.`),
+                    updatedAt: Date.now(),
+                    updatedBy: auth.currentUser?.email || "admin"
+                });
+                showToast(`Ernakulam alert updated (${level.toUpperCase()}).`, "success", true);
+            } catch {
+                showToast("Failed to publish alert (check database rules / auth).", "error", true);
+            }
+        };
+
+        // --- EXCEL SHEET EXPORT & EMAIL-AUTHENTICATED DELETE OF DOWNLOADED ENTRIES ---
+        const exportOverlay = document.getElementById('export-modal-overlay');
+        window.openExportModal = function() { exportOverlay.classList.add('visible'); };
+        window.closeExportModal = function() { exportOverlay.classList.remove('visible'); };
+
+        function parseLogEntry(raw) {
+            if (!raw) return null;
+            if (Array.isArray(raw)) {
+                const [ts, hTemp, hHum, mTemp, mHum] = raw;
+                if (!ts || hTemp === undefined) return null;
+                return { ts: Number(ts), hTemp: Number(hTemp), hHum: toFiniteNum(hHum), mTemp: toFiniteNum(mTemp), mHum: toFiniteNum(mHum) };
+            }
+            if (typeof raw === 'object') {
+                const ts = raw.timestamp;
+                const hTemp = raw.esp_temp ?? raw.hardware_temp ?? raw.temperature;
+                if (!ts || hTemp === undefined) return null;
+                return {
+                    ts: Number(ts),
+                    hTemp: Number(hTemp),
+                    hHum: toFiniteNum(raw.esp_hum ?? raw.hardware_hum ?? raw.humidity),
+                    hUv: toFiniteNum(raw.esp_uv ?? raw.uv),
+                    hAqi: toFiniteNum(raw.esp_aqi ?? raw.aqi),
+                    hPress: toFiniteNum(raw.esp_pressure ?? raw.pressure),
+                    hRainGauge: toFiniteNum(raw.esp_rain_gauge),
+                    hRainDetected: raw.esp_rain_detected ?? "",
+                    hStorm: raw.esp_thunderstorm ?? "",
+                    mTemp: toFiniteNum(raw.meteo_temp),
+                    mHum: toFiniteNum(raw.meteo_hum),
+                    mPrecip: toFiniteNum(raw.meteo_precip_mm)
+                };
+            }
+            return null;
+        }
+
+        window.downloadDataset = async function(format = 'csv') {
+            try {
+                // Read from /weather_data_logs/records AND legacy /log_monit /admin_acess/log_monit
+                const [cleanSnap, rootSnap, legacySnap] = await Promise.all([
+                    get(ref(db, 'weather_data_logs/records')),
+                    get(ref(db, 'log_monit')),
+                    get(ref(db, 'admin_acess/log_monit'))
+                ]);
+
+                const records = [];
+                const refsToDelete = [];
+
+                if (cleanSnap.exists()) {
+                    cleanSnap.forEach(c => {
+                        const r = parseLogEntry(c.val());
+                        if (r) { records.push(r); refsToDelete.push(`weather_data_logs/records/${c.key}`); }
+                    });
+                }
+                if (rootSnap.exists()) {
+                    rootSnap.forEach(c => {
+                        const r = parseLogEntry(c.val());
+                        if (r) { records.push(r); refsToDelete.push(`log_monit/${c.key}`); }
+                    });
+                }
+                if (legacySnap.exists()) {
+                    legacySnap.forEach(c => {
+                        const r = parseLogEntry(c.val());
+                        if (r) { records.push(r); refsToDelete.push(`admin_acess/log_monit/${c.key}`); }
+                    });
+                }
+
+                if (!records.length) { showToast("No recorded ESP data available yet.", "warn", true); return; }
+
+                records.sort((a, b) => a.ts - b.ts);
+                downloadedRecords = refsToDelete;
+
+                let blob, filename;
+                if (format === 'json') {
+                    blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+                    filename = "Zephyrus_Weather_Sheet.json";
+                } else {
+                    // UTF-8 BOM for clean Excel opening
+                    let csv = "\uFEFFDate,Time,Timestamp_ms,ESP_Temp_C,ESP_Humidity_Pct,ESP_UV,ESP_AQI,ESP_Pressure_hPa,ESP_Rain_Gauge_mm,ESP_Rain_Detected,ESP_Thunderstorm,Muvattupuzha_Temp_C,Muvattupuzha_Humidity_Pct,Muvattupuzha_Precip_mm\n";
+                    records.forEach(r => {
+                        const d = new Date(r.ts);
+                        csv += `${d.toLocaleDateString()},${d.toLocaleTimeString()},${r.ts},${r.hTemp ?? ""},${r.hHum ?? ""},${r.hUv ?? ""},${r.hAqi ?? ""},${r.hPress ?? ""},${r.hRainGauge ?? ""},${r.hRainDetected ?? ""},${r.hStorm ?? ""},${r.mTemp ?? ""},${r.mHum ?? ""},${r.mPrecip ?? ""}\n`;
+                    });
+                    blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    filename = "Zephyrus_Weather_Sheet.csv";
+                }
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url; link.download = filename;
+                document.body.appendChild(link); link.click(); document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                document.getElementById('download-ready-badge').textContent = "Ready to clean up";
+                document.getElementById('download-ready-badge').className = "text-emerald-300 font-semibold";
+                document.getElementById('delete-downloaded-btn').disabled = false;
+                showToast(`Downloaded ${filename}.`, "success", true);
+            } catch {
+                showToast("Download failed.", "error", true);
+            }
+        };
+
+        window.requestEmailDelete = async function() {
+            if (!downloadedRecords.length) {
+                showToast("Download the Excel sheet before removing exported entries.", "warn", true);
+                return;
+            }
+            const ok = await requireEmailAuth("Email authentication required to remove downloaded entries from Firebase.");
+            if (!ok) return;
+
+            try {
+                await Promise.allSettled(downloadedRecords.map(p => remove(ref(db, p))));
+                downloadedRecords = [];
+                document.getElementById('delete-downloaded-btn').disabled = true;
+                document.getElementById('download-ready-badge').textContent = "Cleaned up";
+                document.getElementById('download-ready-badge').className = "text-white/45";
+                showToast("Downloaded entries removed.", "success", true);
+                closeExportModal();
+            } catch {
+                showToast("Deletion failed — verify database permissions.", "error", true);
+            }
+        };
+
+        // --- SUB-PANELS CONTROLLER ---
+        window.openSubPanel = function(name) {
+            const panels = ['trend', 'forecast', 'kerala', 'archive', 'details', 'radar'];
+            const isSame = activeSubPanel === name;
+            activeSubPanel = isSame ? null : name;
+
+            panels.forEach(p => document.getElementById(`panel-${p}`)?.classList.toggle('hidden', p !== activeSubPanel));
+            document.querySelectorAll('.sub-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.panel === activeSubPanel));
+
+            if (activeSubPanel === 'radar' && !radarInitialized) {
+                radarInitialized = true;
+                renderRadarIframe();
+            }
+            if (activeSubPanel === 'kerala') {
+                if (!keralaLiveWeather.length) fetchKeralaDistricts();
+                setTimeout(() => keralaMap?.invalidateSize(), 140);
+            }
+            if (activeSubPanel) {
+                setTimeout(() => document.getElementById(`panel-${activeSubPanel}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+            }
+        };
+
+        window.closeSubPanels = function() {
+            activeSubPanel = null;
+            ['trend', 'forecast', 'kerala', 'archive', 'details', 'radar'].forEach(p => {
+                document.getElementById(`panel-${p}`)?.classList.add('hidden');
+            });
+            document.querySelectorAll('.sub-btn').forEach(btn => btn.classList.remove('active'));
+        };
+
+        // --- SOLAR ARC, FORECASTS, RADAR ---
+        function updateSunArc(sunriseIso, sunsetIso) {
+            if (!sunriseIso || !sunsetIso) return;
+            const sr = new Date(sunriseIso), ss = new Date(sunsetIso), now = new Date();
+            document.getElementById('sunrise-time').textContent = sr.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('sunset-time').textContent = ss.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const totalMs = ss - sr;
+            const hrs = Math.floor(totalMs / 3600000);
+            const mins = Math.round((totalMs % 3600000) / 60000);
+            document.getElementById('daylight-duration').textContent = `${hrs}h ${mins}m`;
+
+            const progress = Math.max(0, Math.min(1, (now - sr) / totalMs));
+            document.getElementById('sun-arc-progress').setAttribute('stroke-dashoffset', (228 * (1 - progress)).toFixed(1));
+            const angle = Math.PI * (1 - progress);
+            document.getElementById('sun-arc-dot').setAttribute('cx', (110 + 90 * Math.cos(angle)).toFixed(1));
+            document.getElementById('sun-arc-dot').setAttribute('cy', (60 - 50 * Math.sin(angle)).toFixed(1));
+        }
+
+        function renderHourlyForecast() {
+            const strip = document.getElementById('forecast-strip');
+            if (!lastForecastData?.hourly?.time) return;
+            const { time: hourlyTimes, weather_code: hourlyCodes, temperature_2m: hourlyTemps, precipitation_probability: hourlyPrecip } = lastForecastData.hourly;
+            const now = new Date();
+            let startIdx = hourlyTimes.findIndex(t => new Date(t) >= new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()));
+            if (startIdx < 0) startIdx = 0;
+
+            let cells = "";
+            for (let i = 0; i < hourlyCountMode; i++) {
+                const idx = startIdx + i;
+                if (idx >= hourlyTimes.length) break;
+                const dateObj = new Date(hourlyTimes[idx]);
+                const info = wmoToDescription(hourlyCodes[idx], getPeriodForHour(dateObj.getHours()));
+                const label = i === 0 ? "Now" : dateObj.toLocaleTimeString([], { hour: 'numeric' });
+                cells += `
+                    <div class="forecast-cell flex flex-col items-center bg-white/5 rounded-xl py-3">
+                        <p class="text-[10px] font-bold text-white/60 uppercase">${label}</p>
+                        <p class="text-2xl my-1">${info.icon}</p>
+                        <p class="text-sm font-black">${formatTemp(hourlyTemps[idx], 0)}</p>
+                        <p class="text-[9px] text-teal-300 font-mono">${hourlyPrecip[idx] ?? 0}%</p>
+                    </div>`;
+            }
+            strip.innerHTML = cells;
+        }
+
+        function renderWeeklyForecast() {
+            const strip = document.getElementById('weekly-strip');
+            if (!lastForecastData?.daily?.time) return;
+            const d = lastForecastData.daily;
+            const globalMin = Math.min(...d.temperature_2m_min);
+            const globalMax = Math.max(...d.temperature_2m_max);
+            const span = Math.max(1, globalMax - globalMin);
+
+            let rows = "";
+            for (let i = 0; i < d.time.length; i++) {
+                const dateObj = new Date(d.time[i] + "T12:00:00");
+                const dayLabel = i === 0 ? "Today" : dateObj.toLocaleDateString([], { weekday: 'short' });
+                const info = wmoToDescription(d.weather_code[i], 'day');
+                const tMin = d.temperature_2m_min[i], tMax = d.temperature_2m_max[i];
+                const leftPct = Math.round(((tMin - globalMin) / span) * 100);
+                const widthPct = Math.max(12, Math.round(((tMax - tMin) / span) * 100));
+                rows += `
+                    <div class="grid grid-cols-12 items-center gap-2 bg-white/5 rounded-xl px-3 py-2 text-xs">
+                        <span class="col-span-3 sm:col-span-2 font-semibold">${dayLabel}</span>
+                        <div class="col-span-3 flex items-center gap-2"><span>${info.icon}</span><span class="text-teal-300 text-[11px]">${d.precipitation_probability_max?.[i] ?? 0}%</span></div>
+                        <span class="col-span-2 sm:col-span-1 text-right text-white/60">${formatTemp(tMin, 0)}</span>
+                        <div class="col-span-2 sm:col-span-5 px-2">
+                            <div class="w-full h-1.5 bg-white/10 rounded-full relative overflow-hidden">
+                                <div class="h-full rounded-full bg-gradient-to-r from-cyan-400 to-orange-400 absolute" style="left:${leftPct}%; width:${Math.min(100 - leftPct, widthPct)}%"></div>
+                            </div>
+                        </div>
+                        <span class="col-span-2 sm:col-span-1 text-right font-bold">${formatTemp(tMax, 0)}</span>
+                    </div>`;
+            }
+            strip.innerHTML = rows;
+        }
+
+        window.setHourlyMode = function(count) {
+            hourlyCountMode = count;
+            document.getElementById('hourly-6-btn').classList.toggle('active', count === 6);
+            document.getElementById('hourly-24-btn').classList.toggle('active', count === 24);
+            renderHourlyForecast();
+        };
+
+        function renderRadarIframe() {
+            const container = document.getElementById('radar-container');
+            const src = `https://embed.windy.com/embed2.html?lat=${activeLat}&lon=${activeLon}&detailLat=${activeLat}&detailLon=${activeLon}&width=650&height=300&zoom=8&level=surface&overlay=${radarLayer}&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1`;
+            container.innerHTML = `<iframe title="Zephyrus Live Radar" width="100%" height="100%" src="${src}" frameborder="0" loading="lazy"></iframe>`;
+        }
+
+        window.setRadarLayer = function(layer) {
+            radarLayer = layer;
+            document.querySelectorAll('.radar-layer-btn').forEach(b => b.classList.toggle('active', b.dataset.layer === layer));
+            if (radarInitialized) renderRadarIframe();
+        };
+
+        window.setTempUnit = function(unit) {
+            tempUnit = unit;
+            localStorage.setItem('zephyrus_temp_unit', unit);
+            document.getElementById('unit-c-btn').className = unit === 'C' ? "px-2 py-0.5 rounded-full font-bold bg-emerald-500/30 text-emerald-200 cursor-pointer" : "px-2 py-0.5 rounded-full font-bold text-white/60 hover:text-white cursor-pointer";
+            document.getElementById('unit-f-btn').className = unit === 'F' ? "px-2 py-0.5 rounded-full font-bold bg-emerald-500/30 text-emerald-200 cursor-pointer" : "px-2 py-0.5 rounded-full font-bold text-white/60 hover:text-white cursor-pointer";
+            renderUnifiedDashboard();
+            renderHourlyForecast();
+            renderWeeklyForecast();
+            renderHistoryChart();
+            renderKeralaAlertsUI();
+        };
+
+        // --- WEATHER DATA FETCHERS (15-min refresh) ---
+        async function fetchForecast() {
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${activeLat}&longitude=${activeLon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,visibility,shortwave_radiation&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto`;
+                const res = await fetch(url);
+                const d = await res.json();
+                lastForecastData = d;
+
+                const cur = d.current;
+                meteo.temperature = cur.temperature_2m;
+                meteo.humidity = cur.relative_humidity_2m;
+                meteo.apparentTemp = cur.apparent_temperature;
+                meteo.precipMm = cur.precipitation ?? 0;
+                meteo.uv = cur.uv_index ?? null;
+                meteo.pressure = cur.surface_pressure ?? null;
+                meteo.windSpeed = cur.wind_speed_10m ?? 0;
+                meteo.windDir = cur.wind_direction_10m ?? 0;
+                meteo.windGust = cur.wind_gusts_10m ?? cur.wind_speed_10m ?? 0;
+                meteo.cloudCover = cur.cloud_cover ?? 0;
+                meteo.visibilityKm = cur.visibility !== undefined ? (cur.visibility / 1000).toFixed(1) : null;
+                meteo.solarRad = cur.shortwave_radiation ?? null;
+                meteo.wmoCode = cur.weather_code ?? 0;
+
+                const now = new Date();
+                const nowIdx = Math.max(0, d.hourly.time.findIndex(t => new Date(t) >= new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours())));
+                meteo.precipProb = d.hourly.precipitation_probability?.[nowIdx] ?? 0;
+                meteo.sunriseIso = d.daily?.sunrise?.[0] ?? null;
+                meteo.sunsetIso = d.daily?.sunset?.[0] ?? null;
+
+                document.getElementById('compass-needle').setAttribute('transform', `rotate(${meteo.windDir} 50 50)`);
+                document.getElementById('wind-dir-badge').textContent = `${degToCompass(meteo.windDir)} ${Math.round(meteo.windDir)}°`;
+                document.getElementById('atmo-wind').textContent = `${Math.round(meteo.windSpeed)} km/h`;
+                document.getElementById('atmo-gust').textContent = `${Math.round(meteo.windGust)} km/h`;
+                document.getElementById('atmo-clouds').textContent = `${meteo.cloudCover}%`;
+                document.getElementById('atmo-visibility').textContent = meteo.visibilityKm ? `${meteo.visibilityKm} km` : '--';
+
+                updateSunArc(meteo.sunriseIso, meteo.sunsetIso);
+                renderHourlyForecast();
+                renderWeeklyForecast();
+                renderUnifiedDashboard();
+            } catch {}
+        }
+
+        async function fetchAirQuality() {
+            try {
+                const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${activeLat}&longitude=${activeLon}&current=us_aqi,pm10,pm2_5`;
+                const res = await fetch(url);
+                const d = await res.json();
+                const c = d.current || {};
+                meteo.aqi = c.us_aqi ?? null;
+                meteo.pm25 = c.pm2_5 ?? null;
+                meteo.pm10 = c.pm10 ?? null;
+                renderUnifiedDashboard();
+            } catch {}
+        }
+
+        // --- HISTORY GRAPH ---
+        let cleanLogs = [], rootLogs = [], legacyLogs = [];
+        function mergeAndRenderHistory() {
+            allLogRecords = [...cleanLogs, ...rootLogs, ...legacyLogs].sort((a, b) => a.ts - b.ts);
+            renderHistoryChart();
+        }
+
+        function renderHistoryChart() {
+            if (!allLogRecords.length) return;
+            const nowMs = Date.now();
+            const cutoffMap = { '6h': nowMs - 6 * 3600000, '24h': nowMs - 24 * 3600000, '7d': nowMs - 7 * 86400000, 'all': 0 };
+            let filtered = allLogRecords.filter(r => r.ts >= (cutoffMap[historyRangeMode] ?? 0));
+            if (!filtered.length) filtered = allLogRecords.slice(-24);
+
+            const step = Math.max(1, Math.ceil(filtered.length / 100));
+            const sampled = filtered.filter((_, idx) => idx % step === 0 || idx === filtered.length - 1);
+
+            historyChart.data.labels = sampled.map(r => {
+                const d = new Date(r.ts);
+                return (historyRangeMode === '7d' || historyRangeMode === 'all')
+                    ? d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            });
+            historyChart.data.datasets[0].label = `Temp (°${tempUnit})`;
+            historyChart.data.datasets[0].data = sampled.map(r => convertTempVal(r.hTemp));
+            historyChart.data.datasets[1].data = sampled.map(r => r.hHum);
+            historyChart.update();
+
+            const temps = filtered.map(r => r.hTemp);
+            const hums = filtered.map(r => r.hHum).filter(v => v !== null);
+            document.getElementById('hist-min-temp').textContent = formatTemp(Math.min(...temps), 1);
+            document.getElementById('hist-max-temp').textContent = formatTemp(Math.max(...temps), 1);
+            document.getElementById('hist-avg-temp').textContent = formatTemp(temps.reduce((a, b) => a + b, 0) / temps.length, 1);
+            document.getElementById('hist-avg-hum').textContent = hums.length ? `${(hums.reduce((a, b) => a + b, 0) / hums.length).toFixed(1)}%` : '--';
+        }
+
+        window.setHistoryRange = function(range) {
+            historyRangeMode = range;
+            document.querySelectorAll('.range-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.range === range));
+            renderHistoryChart();
+        };
+
+        // --- REAL-TIME FIREBASE LISTENERS ---
+        onValue(ref(db, 'parameters'), (snap) => {
+            if (snap.exists()) {
+                const p = snap.val() || {};
+                espSensor.temperature = toFiniteNum(p.temperature ?? p.temp);
+                espSensor.humidity = toFiniteNum(p.humidity ?? p.hum);
+                espSensor.uv = toFiniteNum(p.uv ?? p.uv_index ?? p.uvi);
+                espSensor.aqi = toFiniteNum(p.air_quality ?? p.aqi ?? p.us_aqi);
+                espSensor.rainGauge = toFiniteNum(p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm);
+                espSensor.rainDetected = p.rain_sensor ?? p.is_raining ?? p.rain_detected ?? null;
+                espSensor.thunderstorm = p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector ?? null;
+                espSensor.lightningDistance = toFiniteNum(p.lightning_distance);
+                espSensor.sensorNames = p.sensor_names || {};
+
+                let rawPress = toFiniteNum(p.pressure ?? p.atmospheric_pressure ?? p.press);
+                if (rawPress !== null && rawPress > 2000) rawPress = rawPress / 100;
+                espSensor.pressure = rawPress;
+
+                const paramTs = toFiniteNum(p.timestamp);
+                if (paramTs && paramTs > espLastSeenMs) espLastSeenMs = paramTs;
+
+                renderUnifiedDashboard();
+            }
+        });
+
+        onValue(ref(db, 'admin_acess'), (snap) => {
+            if (snap.exists()) {
+                const val = snap.val() || {};
+                const ts = Number(val.last_seen) || 0;
+                if (ts > 0) espLastSeenMs = ts;
+                espIsOnlineFlag = typeof val.is_online === "boolean" ? val.is_online : null;
+            }
+            renderUnifiedDashboard();
+        });
+
+        onValue(ref(db, 'kerala_weather/district_collector_alerts'), (snap) => {
+            keralaGovAlerts = snap.exists() ? (snap.val() || {}) : {};
+            renderKeralaAlertsUI();
+            renderUnifiedDashboard();
+        });
+
+        onValue(ref(db, 'kerala_weather/news_headlines'), (snap) => {
+            if (snap.exists() && Array.isArray(snap.val()?.articles)) {
+                weatherNewsArticles = snap.val().articles;
+                renderWeatherNews();
+            }
+        });
+
+        onValue(ref(db, 'kerala_weather/rain_holiday_pending'), (snap) => {
+            const box = document.getElementById('pending-holiday-box');
+            if (snap.exists() && snap.val()?.headline) {
+                document.getElementById('pending-holiday-headline').textContent = snap.val().headline;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        });
+
+        onValue(ref(db, 'kerala_weather/severe_event_archive'), (snap) => {
+            const list = document.getElementById('severe-archive-list');
+            if (!snap.exists()) {
+                list.innerHTML = '<p class="text-white/55 text-center py-6">No Red or Orange alerts archived yet.</p>';
+                return;
+            }
+            const entries = [];
+            snap.forEach(c => entries.push(c.val()));
+            entries.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+            list.innerHTML = entries.slice(0, 30).map(e => `
+                <div class="rounded-xl p-3 border ${e.severity === 'red' ? 'bg-red-500/15 border-red-400/40' : 'bg-orange-500/15 border-orange-400/40'}">
+                    <div class="flex justify-between items-center mb-1">
+                        <strong class="uppercase text-[11px]">${e.district} · ${e.severity} alert</strong>
+                        <span class="text-[10px] text-white/55 font-mono">${e.date || ''}</span>
+                    </div>
+                    <p class="text-white/85">${e.message || ''}</p>
+                </div>
+            `).join('');
+        });
+
+        onValue(ref(db, 'weather_data_logs/records'), (snapshot) => {
+            const arr = [];
+            if (snapshot.exists()) snapshot.forEach(c => { const r = parseLogEntry(c.val()); if (r) arr.push(r); });
+            cleanLogs = arr;
+            mergeAndRenderHistory();
+        });
+
+        onValue(ref(db, 'log_monit'), (snapshot) => {
+            const arr = [];
+            if (snapshot.exists()) snapshot.forEach(c => { const r = parseLogEntry(c.val()); if (r) arr.push(r); });
+            rootLogs = arr;
+            mergeAndRenderHistory();
+        });
+
+        onValue(ref(db, 'admin_acess/log_monit'), (snapshot) => {
+            const arr = [];
+            if (snapshot.exists()) snapshot.forEach(c => { const r = parseLogEntry(c.val()); if (r) arr.push(r); });
+            legacyLogs = arr;
+            mergeAndRenderHistory();
+        });
+
+        // --- NOTIFICATIONS ---
+        const notifToggle = document.getElementById('notif-toggle');
+        const notifModal = document.getElementById('notif-modal-overlay');
+        let modalDismissed = false;
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('firebase-messaging-sw.js').catch(() => {});
+        }
+
+        async function syncNotifToggleWithPermission() {
+            if (!("Notification" in window) || Notification.permission !== "granted") {
+                notifToggle.checked = false;
+                return;
+            }
+            try {
+                if (!messagingInstance) messagingInstance = getMessaging(app);
+                const token = await getToken(messagingInstance, { vapidKey: VAPID_PUBLIC_KEY });
+                if (token) {
+                    const tokenKey = token.replace(/[^a-zA-Z0-9]/g, "").slice(-64);
+                    const tokenSnap = await get(ref(db, `tokens/${tokenKey}`));
+                    notifToggle.checked = tokenSnap.exists();
+                } else notifToggle.checked = false;
+            } catch { notifToggle.checked = false; }
+        }
+
+        function maybeShowNotifPopup() {
+            if ("Notification" in window && !modalDismissed && Notification.permission === "default") {
+                const lastDismissedStr = localStorage.getItem('zephyrus_popup_dismissed');
+                if (!lastDismissedStr || (Date.now() - parseInt(lastDismissedStr)) > 3 * 24 * 60 * 60 * 1000) {
+                    notifModal.classList.add('visible');
+                }
+            }
+        }
+
+        window.enableNotifications = function() {
+            modalDismissed = true;
+            notifModal.classList.remove('visible');
+            if (!("Notification" in window)) { showToast("Push not supported here.", "error", true); return; }
+            Notification.requestPermission().then(async (perm) => {
+                if (perm === "granted") {
+                    notifToggle.checked = true;
+                    showToast("Notifications enabled! We'll keep you posted.", "success", true);
+                    await registerPushSubscription();
+                } else notifToggle.checked = false;
+            });
+        };
+
+        window.dismissModal = function() {
+            modalDismissed = true;
+            localStorage.setItem('zephyrus_popup_dismissed', Date.now().toString());
+            notifModal.classList.remove('visible');
+            notifToggle.checked = false;
+        };
+
+        notifToggle.addEventListener('change', async (e) => {
+            if (e.target.checked) {
+                if (Notification.permission === "granted") {
+                    showToast("Notifications enabled.", "success", true);
+                    await registerPushSubscription();
+                } else if (Notification.permission !== "denied") {
+                    Notification.requestPermission().then(async (perm) => {
+                        notifToggle.checked = (perm === "granted");
+                        if (perm === "granted") {
+                            showToast("Notifications enabled.", "success", true);
+                            await registerPushSubscription();
+                        }
+                    });
+                } else {
+                    e.target.checked = false;
+                    showToast("Notifications blocked in browser settings.", "error", true);
+                }
+            } else {
+                await removePushSubscription();
+                showToast("Notifications paused.", "success", true);
+            }
+        });
+
+        // --- BOOTSTRAP ---
+        function startLiveClock() {
+            const tick = () => { document.getElementById('current-time').textContent = new Date().toLocaleTimeString(); };
+            tick();
+            setInterval(tick, 1000);
+        }
+
+        startLiveClock();
+        setTempUnit(tempUnit);
+        syncNotifToggleWithPermission();
+
+        window.addEventListener('load', () => setTimeout(maybeShowNotifPopup, 600));
+        let resizeDebounce;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeDebounce);
+            resizeDebounce = setTimeout(() => {
+                if (lastWeatherFxArgs) {
+                    applyAccurateThemeAndFx(
+                        lastWeatherFxArgs.wmoCode,
+                        lastWeatherFxArgs.windSpeed,
+                        lastWeatherFxArgs.cloudCover,
+                        lastWeatherFxArgs.lightningActive,
+                        lastWeatherFxArgs.activeTemp,
+                        lastWeatherFxArgs.isEspRaining
+                    );
+                }
+            }, 300);
+        });
+
+        setInterval(renderUnifiedDashboard, 60 * 1000);
+        fetchForecast();
+        fetchAirQuality();
+        fetchKeralaDistricts();
+        // 15-minute refresh interval to retain free-tier limits
+        setInterval(() => { fetchForecast(); fetchAirQuality(); fetchKeralaDistricts(); }, REFRESH_INTERVAL_MS);
+    </script>
+</body>
+</html>

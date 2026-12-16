@@ -1,0 +1,16 @@
+name: Zephyrus Weather & Alert Cron
+
+on:
+  schedule:
+    # Runs every 15 minutes to keep within free limits while catching new ESP32 pushes
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  trigger-zephyrus-cron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Zephyrus Vercel Backend
+        run: |
+          curl -fsS -X GET "${{ secrets.ZEPHYRUS_CRON_URL }}" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"

@@ -1,0 +1,82 @@
+{
+  "admin_acess": {
+    "is_online": false,
+    "last_seen": 1785313194000
+  },
+  "parameters": {
+    "temperature": 29.7,
+    "humidity": 74.6,
+    "uv": null,
+    "air_quality": null,
+    "pressure": null,
+    "rain_gauge": null,
+    "rain_sensor": null,
+    "thunderstorm": null,
+    "lightning_distance": null
+  },
+  "weather_data_logs": {
+    "records": {
+      "sample_record": {
+        "timestamp": 1785313194000,
+        "logged_at": 1785313200000,
+        "esp_temp": 29.7,
+        "esp_hum": 74.6,
+        "esp_uv": null,
+        "esp_aqi": null,
+        "esp_pressure": null,
+        "esp_rain_gauge": null,
+        "esp_rain_detected": null,
+        "esp_thunderstorm": null,
+        "meteo_temp": 29.4,
+        "meteo_hum": 76,
+        "meteo_precip_mm": 0,
+        "meteo_uv": 5.2,
+        "meteo_pressure": 1011.2,
+        "meteo_aqi": 38
+      }
+    }
+  },
+  "kerala_weather": {
+    "district_collector_alerts": {
+      "ernakulam": {
+        "level": "green",
+        "message": "No special warning active.",
+        "updatedAt": 1785313194000,
+        "updatedBy": "admin@nirmalacollege.ac.in"
+      }
+    },
+    "rain_holiday_pending": {
+      "headline": "",
+      "link": "",
+      "status": "Pending Verification",
+      "detectedAt": 0
+    },
+    "news_headlines": {
+      "updatedAt": 0,
+      "articles": []
+    },
+    "severe_event_archive": {}
+  },
+  "system_monitor": {
+    "sensor_health": {
+      "espOnline": false,
+      "status": "healthy",
+      "anomalies": [],
+      "checkedAt": 0
+    },
+    "alert_cooldowns": {
+      "is_severe": false,
+      "temperature": 29.7,
+      "weather_code": 3,
+      "timestamp": 1785313194000,
+      "lastLoggedEspTime": 0,
+      "lastRainAlertTime": 0,
+      "lastHeatAlertTime": 0,
+      "lastWindAlertTime": 0,
+      "lastGreetingTime": 0,
+      "lastMalfunctionEmailTime": 0,
+      "lastGovAlertId": ""
+    }
+  },
+  "tokens": {}
+}

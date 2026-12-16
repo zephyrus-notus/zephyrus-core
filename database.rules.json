@@ -1,0 +1,58 @@
+{
+  "rules": {
+    "admin_acess": {
+      "is_online": {
+        ".read": true,
+        ".write": true
+      },
+      "last_seen": {
+        ".read": true,
+        ".write": true
+      },
+      "log_monit": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    },
+    "parameters": {
+      ".read": true,
+      ".write": true
+    },
+    "weather_data_logs": {
+      "records": {
+        ".read": true,
+        ".write": "auth != null"
+      }
+    },
+    "log_monit": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "kerala_weather": {
+      "district_collector_alerts": {
+        ".read": true,
+        ".write": "auth != null"
+      },
+      "rain_holiday_pending": {
+        ".read": true,
+        ".write": "auth != null"
+      },
+      "news_headlines": {
+        ".read": true,
+        ".write": false
+      },
+      "severe_event_archive": {
+        ".read": true,
+        ".write": false
+      }
+    },
+    "system_monitor": {
+      ".read": true,
+      ".write": false
+    },
+    "tokens": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
