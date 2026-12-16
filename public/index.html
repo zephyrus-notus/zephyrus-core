@@ -97,6 +97,22 @@
             background-color: var(--esp-red);
             box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24), 0 0 10px rgba(239, 68, 68, 0.85);
         }
+        .esp-station-active {
+            border: 1px solid rgba(52, 211, 153, 0.34);
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), rgba(15, 23, 42, 0.28));
+            border-radius: 1.5rem;
+            padding: 0.9rem;
+            box-shadow: 0 12px 36px rgba(16, 185, 129, 0.12);
+        }
+        .esp-card-live {
+            border-color: rgba(52, 211, 153, 0.58) !important;
+            background: linear-gradient(155deg, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.62)) !important;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.18), inset 0 1px 0 rgba(110, 231, 183, 0.25) !important;
+        }
+        .esp-value-glow {
+            color: #ecfdf5;
+            text-shadow: 0 0 22px rgba(52, 211, 153, 0.42);
+        }
         @keyframes green-breathe {
             0%, 100% { box-shadow: 0 0 0 2px rgba(48, 209, 88, 0.24), 0 0 8px rgba(48, 209, 88, 0.75); }
             50% { box-shadow: 0 0 0 5px rgba(48, 209, 88, 0.12), 0 0 16px rgba(48, 209, 88, 0.95); }
@@ -484,7 +500,7 @@
                     </div>
 
                     <!-- NIRMALA LOCAL WEATHER STATION HEADING + 4-CARD PARAMETER GRID -->
-                    <section class="space-y-3">
+                    <section id="local-station-section" class="space-y-3 transition-all duration-300">
                         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                             <div class="flex items-center gap-2.5">
                                 <span class="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-blue-500"></span>
@@ -498,56 +514,66 @@
                             </p>
                         </div>
 
+                        <!-- EYE-CATCHING LIVE ESP32 HARDWARE STRIP (VISIBLE ONLY WHEN ESP32 CONNECTS) -->
+                        <div id="esp-live-banner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                <span class="font-black tracking-wider uppercase text-emerald-300">ESP32 Hardware Telemetry Active</span>
+                                <span class="text-white/65 hidden sm:inline">· College sensors prioritized above regional feeds</span>
+                            </div>
+                            <span class="text-[10px] font-mono text-white/60" id="esp-sensor-count-chip">Open-Meteo ref shown below each reading</span>
+                        </div>
+
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
                             <!-- 1. Temperature -->
-                            <div onclick="showParamDetail('temperature')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                                <div class="w-full flex justify-between items-center mb-1.5">
+                            <div id="card-temp" onclick="showParamDetail('temperature')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5 gap-1">
                                     <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Temperature</h4>
-                                    <span id="src-temp" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                    <span id="src-temp" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/5 text-white/45 border border-white/10" title="Data Source">Open-Meteo</span>
                                 </div>
                                 <div class="h-20 sm:h-28 w-full"><canvas id="tempChart"></canvas></div>
                                 <div class="mt-1.5">
-                                    <p class="text-2xl sm:text-5xl font-black" id="temp-display">--°C</p>
+                                    <p class="text-2xl sm:text-5xl font-black transition-all" id="temp-display">--°C</p>
                                     <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-temp">Open-source data: Open-Meteo</p>
                                 </div>
                             </div>
 
                             <!-- 2. Humidity -->
-                            <div onclick="showParamDetail('humidity')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                                <div class="w-full flex justify-between items-center mb-1.5">
+                            <div id="card-hum" onclick="showParamDetail('humidity')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5 gap-1">
                                     <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Humidity</h4>
-                                    <span id="src-hum" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                    <span id="src-hum" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/5 text-white/45 border border-white/10" title="Data Source">Open-Meteo</span>
                                 </div>
                                 <div class="h-20 sm:h-28 w-full"><canvas id="humChart"></canvas></div>
                                 <div class="mt-1.5">
-                                    <p class="text-2xl sm:text-5xl font-black" id="hum-display">--%</p>
+                                    <p class="text-2xl sm:text-5xl font-black transition-all" id="hum-display">--%</p>
                                     <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-hum">Open-source data: Open-Meteo</p>
                                 </div>
                             </div>
 
                             <!-- 3. UV Index -->
-                            <div onclick="showParamDetail('uv')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                                <div class="w-full flex justify-between items-center mb-1.5">
+                            <div id="card-uv" onclick="showParamDetail('uv')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5 gap-1">
                                     <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-amber-400">UV Index</h4>
-                                    <span id="src-uv" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                    <span id="src-uv" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/5 text-white/45 border border-white/10" title="Data Source">Open-Meteo</span>
                                 </div>
                                 <div class="text-3xl sm:text-4xl my-2">☀️</div>
                                 <div>
-                                    <p class="text-2xl sm:text-5xl font-black" id="uv-display">--</p>
+                                    <p class="text-2xl sm:text-5xl font-black transition-all" id="uv-display">--</p>
                                     <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-amber-300 mt-1" id="uv-level">--</p>
                                     <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-uv">Open-source data: Open-Meteo</p>
                                 </div>
                             </div>
 
                             <!-- 4. Air Quality -->
-                            <div onclick="showParamDetail('aqi')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                                <div class="w-full flex justify-between items-center mb-1.5">
+                            <div id="card-aqi" onclick="showParamDetail('aqi')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5 gap-1">
                                     <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-teal-400">Air Quality</h4>
-                                    <span id="src-aqi" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                    <span id="src-aqi" class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/5 text-white/45 border border-white/10" title="Data Source">Open-Meteo</span>
                                 </div>
                                 <div class="text-3xl sm:text-4xl my-2">🍃</div>
                                 <div>
-                                    <p class="text-2xl sm:text-5xl font-black" id="aqi-display">--</p>
+                                    <p class="text-2xl sm:text-5xl font-black transition-all" id="aqi-display">--</p>
                                     <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-emerald-300 mt-1" id="aqi-label">--</p>
                                     <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-aqi">Open-source data: Open-Meteo</p>
                                 </div>
@@ -1591,9 +1617,23 @@
             }
         }
 
-        function setSensorDot(elId, fromEsp) {
-            const el = document.getElementById(elId);
-            if (el) el.classList.toggle('hidden', !fromEsp);
+        function applyCardHardwareHighlight(badgeId, cardId, valueId, fromEsp) {
+            const badge = document.getElementById(badgeId);
+            const card = document.getElementById(cardId);
+            const val = document.getElementById(valueId);
+            if (badge) {
+                if (fromEsp) {
+                    badge.textContent = "● ESP32";
+                    badge.className = "px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider bg-emerald-500/25 text-emerald-300 border border-emerald-400/55 shadow-sm shadow-emerald-500/30";
+                    badge.title = "Live ESP32 Hardware Sensor";
+                } else {
+                    badge.textContent = "Open-Meteo";
+                    badge.className = "px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/5 text-white/45 border border-white/10";
+                    badge.title = "Open-source Regional Feed";
+                }
+            }
+            if (card) card.classList.toggle('esp-card-live', Boolean(fromEsp));
+            if (val) val.classList.toggle('esp-value-glow', Boolean(fromEsp));
         }
 
         function parseLightningStatus() {
@@ -1642,27 +1682,53 @@
             const lightning = parseLightningStatus();
             const isEspRaining = espOnline && (Boolean(espSensor.rainDetected) || (espSensor.rainGauge !== null && espSensor.rainGauge > 0));
 
-            setSensorDot('src-temp', tRes.fromEsp);
-            setSensorDot('src-hum', hRes.fromEsp);
-            setSensorDot('src-uv', uvRes.fromEsp);
-            setSensorDot('src-aqi', aqiRes.fromEsp);
+            applyCardHardwareHighlight('src-temp', 'card-temp', 'temp-display', tRes.fromEsp);
+            applyCardHardwareHighlight('src-hum', 'card-hum', 'hum-display', hRes.fromEsp);
+            applyCardHardwareHighlight('src-uv', 'card-uv', 'uv-display', uvRes.fromEsp);
+            applyCardHardwareHighlight('src-aqi', 'card-aqi', 'aqi-display', aqiRes.fromEsp);
+
+            const liveHardwareCount = [tRes.fromEsp, hRes.fromEsp, uvRes.fromEsp, pRes.fromEsp, aqiRes.fromEsp].filter(Boolean).length;
+            const stationEl = document.getElementById('local-station-section');
+            const summaryEl = document.getElementById('intel-warning');
+            const espBannerEl = document.getElementById('esp-live-banner');
+            const espCountEl = document.getElementById('esp-sensor-count-chip');
+
+            if (stationEl && summaryEl && stationEl.parentNode === summaryEl.parentNode) {
+                if (espOnline) {
+                    if (stationEl.nextElementSibling !== summaryEl) {
+                        stationEl.parentNode.insertBefore(stationEl, summaryEl);
+                    }
+                } else if (summaryEl.nextElementSibling !== stationEl) {
+                    summaryEl.parentNode.insertBefore(summaryEl, stationEl);
+                }
+            }
+
+            if (stationEl) stationEl.classList.toggle('esp-station-active', espOnline);
+            if (espBannerEl) espBannerEl.classList.toggle('hidden', !espOnline);
+            if (espCountEl && espOnline) {
+                espCountEl.textContent = `${liveHardwareCount} live sensor${liveHardwareCount === 1 ? '' : 's'} active · Open-Meteo ref below`;
+            }
 
             const modeNoteEl = document.getElementById('station-mode-note');
             if (modeNoteEl) {
-                modeNoteEl.textContent = espOnline
-                    ? "ESP32 Connected · Ref data: Open-Meteo"
-                    : "Regional Data: Open-Meteo (ESP32 Standby)";
+                if (espOnline) {
+                    modeNoteEl.textContent = "ESP32 Connected · Ref data: Open-Meteo";
+                    modeNoteEl.className = "text-[10px] font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/45 px-2.5 py-1 rounded-full";
+                } else {
+                    modeNoteEl.textContent = "Regional Data: Open-Meteo (ESP32 Standby)";
+                    modeNoteEl.className = "text-[10px] font-mono text-white/55 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full";
+                }
             }
 
             const setCardSourceNote = (elId, fromEsp, meteoText) => {
                 const el = document.getElementById(elId);
                 if (!el) return;
                 if (fromEsp) {
-                    el.textContent = meteoText !== null
-                        ? `ESP32 IoT · Open-Meteo: ${meteoText}`
-                        : "ESP32 Campus Sensor";
+                    el.innerHTML = meteoText !== null
+                        ? `<span class="text-emerald-300 font-semibold">Hardware</span> · <span class="text-white/45">Open-Meteo: ${meteoText}</span>`
+                        : `<span class="text-emerald-300 font-semibold">ESP32 Campus Hardware</span>`;
                 } else {
-                    el.textContent = "Data: Open-Meteo (open-source)";
+                    el.textContent = "Open-source: Open-Meteo";
                 }
             };
             setCardSourceNote('src-note-temp', tRes.fromEsp, meteo.temperature !== null ? formatTemp(meteo.temperature, 1) : null);
@@ -1707,6 +1773,12 @@
             aqiEl.className = `text-[10px] sm:text-xs font-semibold uppercase tracking-widest mt-1 ${aqiCol}`;
 
             document.getElementById('pressure-display').textContent = activePressure !== null ? Math.round(activePressure) : '--';
+            const pressPill = document.getElementById('pressure-pill-btn');
+            if (pressPill) {
+                pressPill.className = pRes.fromEsp
+                    ? "flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-[11px] font-bold text-emerald-200 transition-colors cursor-pointer shadow-sm shadow-emerald-500/25"
+                    : "flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-sky-200 transition-colors cursor-pointer";
+            }
 
             // Rain Gauge pill (shown when ESP pushes rain_gauge or rain > 0)
             const rainPill = document.getElementById('rain-pill-btn');
