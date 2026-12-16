@@ -483,51 +483,74 @@
                         </div>
                     </div>
 
-                    <!-- CLEAN 4-CARD PARAMETER GRID (Mobile: 2x2 / 1-col, Windows: 4-col) -->
-                    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-                        <!-- 1. Temperature -->
-                        <div onclick="showParamDetail('temperature')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                            <div class="w-full flex justify-between items-center mb-1.5">
-                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Temperature</h4>
-                                <span id="src-temp" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                    <!-- NIRMALA LOCAL WEATHER STATION HEADING + 4-CARD PARAMETER GRID -->
+                    <section class="space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                            <div class="flex items-center gap-2.5">
+                                <span class="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-blue-500"></span>
+                                <div>
+                                    <h3 class="text-xs sm:text-sm font-black uppercase tracking-[0.18em] text-white">Nirmala Local Weather Station</h3>
+                                    <p class="text-[10px] text-white/55 tracking-wide">Campus IoT Sensor Array · Primary ESP32 Telemetry</p>
+                                </div>
                             </div>
-                            <div class="h-20 sm:h-28 w-full"><canvas id="tempChart"></canvas></div>
-                            <p class="text-2xl sm:text-5xl font-black mt-1.5" id="temp-display">--°C</p>
+                            <p id="station-mode-note" class="text-[10px] font-mono text-white/55 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
+                                IoT Station · Regional feed: Open-Meteo
+                            </p>
                         </div>
 
-                        <!-- 2. Humidity -->
-                        <div onclick="showParamDetail('humidity')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                            <div class="w-full flex justify-between items-center mb-1.5">
-                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Humidity</h4>
-                                <span id="src-hum" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                            <!-- 1. Temperature -->
+                            <div onclick="showParamDetail('temperature')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5">
+                                    <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Temperature</h4>
+                                    <span id="src-temp" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                </div>
+                                <div class="h-20 sm:h-28 w-full"><canvas id="tempChart"></canvas></div>
+                                <div class="mt-1.5">
+                                    <p class="text-2xl sm:text-5xl font-black" id="temp-display">--°C</p>
+                                    <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-temp">Open-source data: Open-Meteo</p>
+                                </div>
                             </div>
-                            <div class="h-20 sm:h-28 w-full"><canvas id="humChart"></canvas></div>
-                            <p class="text-2xl sm:text-5xl font-black mt-1.5" id="hum-display">--%</p>
-                        </div>
 
-                        <!-- 3. UV Index -->
-                        <div onclick="showParamDetail('uv')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                            <div class="w-full flex justify-between items-center mb-1.5">
-                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-amber-400">UV Index</h4>
-                                <span id="src-uv" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                            <!-- 2. Humidity -->
+                            <div onclick="showParamDetail('humidity')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5">
+                                    <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-emerald-400">Humidity</h4>
+                                    <span id="src-hum" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                </div>
+                                <div class="h-20 sm:h-28 w-full"><canvas id="humChart"></canvas></div>
+                                <div class="mt-1.5">
+                                    <p class="text-2xl sm:text-5xl font-black" id="hum-display">--%</p>
+                                    <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-hum">Open-source data: Open-Meteo</p>
+                                </div>
                             </div>
-                            <div class="text-3xl sm:text-4xl my-2">☀️</div>
-                            <div>
-                                <p class="text-2xl sm:text-5xl font-black" id="uv-display">--</p>
-                                <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-amber-300 mt-1" id="uv-level">--</p>
-                            </div>
-                        </div>
 
-                        <!-- 4. Air Quality -->
-                        <div onclick="showParamDetail('aqi')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
-                            <div class="w-full flex justify-between items-center mb-1.5">
-                                <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-teal-400">Air Quality</h4>
-                                <span id="src-aqi" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                            <!-- 3. UV Index -->
+                            <div onclick="showParamDetail('uv')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5">
+                                    <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-amber-400">UV Index</h4>
+                                    <span id="src-uv" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                </div>
+                                <div class="text-3xl sm:text-4xl my-2">☀️</div>
+                                <div>
+                                    <p class="text-2xl sm:text-5xl font-black" id="uv-display">--</p>
+                                    <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-amber-300 mt-1" id="uv-level">--</p>
+                                    <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-uv">Open-source data: Open-Meteo</p>
+                                </div>
                             </div>
-                            <div class="text-3xl sm:text-4xl my-2">🍃</div>
-                            <div>
-                                <p class="text-2xl sm:text-5xl font-black" id="aqi-display">--</p>
-                                <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-emerald-300 mt-1" id="aqi-label">--</p>
+
+                            <!-- 4. Air Quality -->
+                            <div onclick="showParamDetail('aqi')" class="glass param-card p-4 sm:p-6 flex flex-col items-center text-center justify-between">
+                                <div class="w-full flex justify-between items-center mb-1.5">
+                                    <h4 class="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] text-teal-400">Air Quality</h4>
+                                    <span id="src-aqi" class="hidden w-2.5 h-2.5 rounded-full bg-emerald-400" title="ESP32 Sensor"></span>
+                                </div>
+                                <div class="text-3xl sm:text-4xl my-2">🍃</div>
+                                <div>
+                                    <p class="text-2xl sm:text-5xl font-black" id="aqi-display">--</p>
+                                    <p class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-emerald-300 mt-1" id="aqi-label">--</p>
+                                    <p class="text-[9px] sm:text-[10px] text-white/45 mt-1 font-mono" id="src-note-aqi">Open-source data: Open-Meteo</p>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -568,7 +591,10 @@
                     <!-- SUB-PANEL 2: HOURLY & 7-DAY FORECAST -->
                     <section id="panel-forecast" class="hidden glass p-4 sm:p-6 panel-in space-y-5">
                         <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
-                            <h3 class="text-xs sm:text-sm font-black text-blue-400 tracking-widest uppercase">Hourly &amp; 7-Day Forecast</h3>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-blue-400 tracking-widest uppercase">Hourly &amp; 7-Day Forecast</h3>
+                                <p class="text-[10px] text-white/45 mt-0.5">Forecast data feed: Open-Meteo API · Zephyrus UI</p>
+                            </div>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="setHourlyMode(6)" id="hourly-6-btn" class="pill-btn active">Next 6H</button>
                                 <button onclick="setHourlyMode(24)" id="hourly-24-btn" class="pill-btn">24 Hours</button>
@@ -591,7 +617,7 @@
                         <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-white/10">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-black text-emerald-400 tracking-widest uppercase">🌴 Government of Kerala · District Alerts &amp; Map</h3>
-                                <p class="text-[11px] text-white/55 mt-0.5">Live district color status + Ernakulam Collector rain-holiday tracker</p>
+                                <p class="text-[10px] text-white/50 mt-0.5">Live district color status + Ernakulam Collector tracker · Map data: OpenStreetMap / CartoDB &amp; Open-Meteo</p>
                             </div>
                             <div class="flex items-center gap-1.5 text-[10px] font-mono flex-wrap">
                                 <span class="px-2 py-0.5 rounded bg-red-500/25 text-red-200 border border-red-400/40">● RED</span>
@@ -709,7 +735,10 @@
                     <!-- SUB-PANEL 6: LIVE WEATHER RADAR -->
                     <section id="panel-radar" class="hidden glass p-4 sm:p-6 panel-in">
                         <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-3 border-b border-white/10">
-                            <h3 class="text-xs sm:text-sm font-black text-cyan-300 tracking-widest uppercase">🛰️ Live Weather Radar · <span id="radar-zone-name">Muvattupuzha</span></h3>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-cyan-300 tracking-widest uppercase">🛰️ Live Weather Radar · <span id="radar-zone-name">Muvattupuzha</span></h3>
+                                <p class="text-[10px] text-white/45 mt-0.5">Radar &amp; wind layer data: Windy / ECMWF · Embedded in Zephyrus</p>
+                            </div>
                             <div class="flex flex-wrap gap-1.5">
                                 <button onclick="setRadarLayer('rain')" class="pill-btn active radar-layer-btn" data-layer="rain">Rain</button>
                                 <button onclick="setRadarLayer('wind')" class="pill-btn radar-layer-btn" data-layer="wind">Wind</button>
@@ -720,6 +749,37 @@
                         <div id="radar-container" class="w-full h-72 rounded-xl overflow-hidden bg-black/40 border border-white/10 flex items-center justify-center text-white/60 text-xs">
                             Loading live radar map...
                         </div>
+                    </section>
+
+                    <!-- COMPACT DATA ATTRIBUTION (DATA CREDITS ONLY · UI & IOT ARCHITECTURE RESERVED) -->
+                    <section class="pt-1">
+                        <details class="glass px-4 py-2.5 text-[10px] sm:text-[11px] text-white/60">
+                            <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-white/70 font-medium">
+                                <span>📡 Station &amp; Open-Source Data Credits <span class="text-white/40">(Data attribution only · Zephyrus UI &amp; IoT system reserved)</span></span>
+                                <span class="text-[9px] font-mono text-emerald-300/80 uppercase tracking-wider">Details ▾</span>
+                            </summary>
+                            <div class="mt-2.5 pt-2.5 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-[10px] leading-relaxed">
+                                <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                    <p class="font-bold text-emerald-300 uppercase tracking-wider mb-0.5">Nirmala Campus IoT</p>
+                                    <p class="text-white/65">Primary local station readings built with college ESP32 hardware &amp; environmental sensors.</p>
+                                </div>
+                                <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                    <p class="font-bold text-sky-300 uppercase tracking-wider mb-0.5">Open-Meteo</p>
+                                    <p class="text-white/65">Open-source weather, UV, pressure, AQI &amp; 7-day forecast data used for cross-checks and regional fallback.</p>
+                                </div>
+                                <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                    <p class="font-bold text-indigo-300 uppercase tracking-wider mb-0.5">OpenStreetMap &amp; Windy</p>
+                                    <p class="text-white/65">Geographic district map tiles (CartoDB/OSM) and live precipitation, wind &amp; temperature radar data.</p>
+                                </div>
+                                <div class="bg-white/5 rounded-xl p-2.5 border border-white/10">
+                                    <p class="font-bold text-amber-300 uppercase tracking-wider mb-0.5">Google News RSS &amp; Gov Alerts</p>
+                                    <p class="text-white/65">Regional Kerala weather dispatches and District Collector alert feeds displayed inside Zephyrus Chronicle.</p>
+                                </div>
+                            </div>
+                            <p class="mt-2 text-[9px] text-white/45 text-center font-mono">
+                                External providers are credited strictly for raw datasets &amp; map tiles. Platform UI, design, IoT hardware integration &amp; Zephyrus software © Department of Physics, Nirmala College Muvattupuzha.
+                            </p>
+                        </details>
                     </section>
                 </main>
 
@@ -1586,6 +1646,29 @@
             setSensorDot('src-hum', hRes.fromEsp);
             setSensorDot('src-uv', uvRes.fromEsp);
             setSensorDot('src-aqi', aqiRes.fromEsp);
+
+            const modeNoteEl = document.getElementById('station-mode-note');
+            if (modeNoteEl) {
+                modeNoteEl.textContent = espOnline
+                    ? "ESP32 Connected · Ref data: Open-Meteo"
+                    : "Regional Data: Open-Meteo (ESP32 Standby)";
+            }
+
+            const setCardSourceNote = (elId, fromEsp, meteoText) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                if (fromEsp) {
+                    el.textContent = meteoText !== null
+                        ? `ESP32 IoT · Open-Meteo: ${meteoText}`
+                        : "ESP32 Campus Sensor";
+                } else {
+                    el.textContent = "Data: Open-Meteo (open-source)";
+                }
+            };
+            setCardSourceNote('src-note-temp', tRes.fromEsp, meteo.temperature !== null ? formatTemp(meteo.temperature, 1) : null);
+            setCardSourceNote('src-note-hum', hRes.fromEsp, meteo.humidity !== null ? `${Math.round(meteo.humidity)}%` : null);
+            setCardSourceNote('src-note-uv', uvRes.fromEsp, meteo.uv !== null ? meteo.uv.toFixed(1) : null);
+            setCardSourceNote('src-note-aqi', aqiRes.fromEsp, meteo.aqi !== null ? Math.round(meteo.aqi) : null);
 
             document.getElementById('hero-subtitle').textContent = `${activeZoneName} · Weather Overview`;
 
