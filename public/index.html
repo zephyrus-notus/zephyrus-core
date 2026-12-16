@@ -460,18 +460,6 @@
                     <!-- PROMINENT TOP ACTION ALERTS (RED ALERT / HEAVY RAINFALL / THUNDERSTORM / UMBRELLA / HYDRATE) -->
                     <div id="top-action-alerts" class="flex flex-wrap items-center gap-2"></div>
 
-                    <!-- IMPORTANT GOV / DISASTER WEATHER ALERT (e.g., Landslide / Flood — Tap redirects to Weather News side page) -->
-                    <div id="important-gov-banner" class="hidden glass px-4 sm:px-5 py-3 border-l-4 border-rose-500 bg-rose-950/65 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:bg-rose-900/70 transition-colors" onclick="openImportantWeatherStory()">
-                        <div class="flex items-center gap-3 min-w-0 flex-1">
-                            <span class="text-2xl animate-pulse shrink-0">⚠️</span>
-                            <div class="min-w-0">
-                                <p class="text-[10px] font-black uppercase tracking-widest text-rose-300" id="important-gov-tag">IMPORTANT GOV WEATHER ALERT</p>
-                                <p class="text-xs sm:text-sm font-semibold text-white truncate sm:whitespace-normal" id="important-gov-title">--</p>
-                            </div>
-                        </div>
-                        <span class="text-[11px] font-bold text-rose-200 whitespace-nowrap underline">Read Weather News →</span>
-                    </div>
-
                     <!-- ACTIVE LIGHTNING ALERT BANNER -->
                     <div id="lightning-alert-banner" class="hidden glass px-4 sm:px-5 py-3 border-l-4 border-amber-400 bg-amber-950/60 flex flex-wrap items-center justify-between gap-2 cursor-pointer" onclick="showParamDetail('lightning')">
                         <div class="flex items-center gap-3">
@@ -1235,14 +1223,6 @@
         }
         window.toggleNewspaperSlide = function() { goToSlide(activeSlide === 0 ? 1 : 0); };
         window.showDashboardSlide = function() { goToSlide(0); };
-        window.openImportantWeatherStory = function() {
-            goToSlide(1);
-            const leadBox = document.getElementById('newspaper-lead-box');
-            if (leadBox) {
-                leadBox.classList.add('ring-2', 'ring-red-500');
-                setTimeout(() => leadBox.classList.remove('ring-2', 'ring-red-500'), 2400);
-            }
-        };
 
         let touchStartX = 0, touchStartY = 0, touchInsideMap = false;
         const viewportEl = document.getElementById('slider-viewport');
@@ -1995,15 +1975,13 @@
             const summaryLine = pickDeterministic(ALERT_SAMPLES[cat]);
             document.getElementById('warning-msg').textContent = summaryLine;
 
-            // Update Newspaper Lead Story (preserve critical Gov alert if active)
+            // Update Newspaper Lead Story
             document.getElementById('newspaper-date').textContent = new Date().toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             document.getElementById('newspaper-condition-line').textContent = `${activeZoneName}: ${formatTemp(activeTemp, 1)} · ${weatherInfo.desc}`;
-            if (!importantWeatherAlert) {
-                document.getElementById('newspaper-lead-title').textContent = keralaGovAlerts.ernakulam?.level === "red"
-                    ? "Ernakulam Collector Issues Red Alert Advisory"
-                    : `${weatherInfo.desc} Over Muvattupuzha & Kerala`;
-                document.getElementById('newspaper-lead-body').textContent = summaryLine;
-            }
+            document.getElementById('newspaper-lead-title').textContent = keralaGovAlerts.ernakulam?.level === "red"
+                ? "Ernakulam Collector Issues Red Alert Advisory"
+                : `${weatherInfo.desc} Over Muvattupuzha & Kerala`;
+            document.getElementById('newspaper-lead-body').textContent = summaryLine;
 
             document.getElementById('detail-dew').textContent = formatTemp(calculateDewPoint(activeTemp, activeHum), 1);
             document.getElementById('detail-feels').textContent = formatTemp(feelsLike, 1);
@@ -2743,17 +2721,14 @@
         // --- SPARK-FRIENDLY 15-MIN REST SYNC & LAZY LOADERS (0 WebSocket Connections) ---
         let historyLoaded = false, newsLoaded = false, archiveLoaded = false;
 
-        let importantWeatherAlert = null;
-
         async function fetchCoreRtdbState() {
             try {
-                const [p, isOnlineVal, lastSeenVal, alertsVal, pendingVal, impAlertVal] = await Promise.all([
+                const [p, isOnlineVal, lastSeenVal, alertsVal, pendingVal] = await Promise.all([
                     rtdbRestGet('parameters'),
                     rtdbRestGet('admin_acess/is_online'),
                     rtdbRestGet('admin_acess/last_seen'),
                     rtdbRestGet('kerala_weather/district_collector_alerts'),
-                    rtdbRestGet('kerala_weather/rain_holiday_pending'),
-                    rtdbRestGet('kerala_weather/important_alert')
+                    rtdbRestGet('kerala_weather/rain_holiday_pending')
                 ]);
 
                 if (p && typeof p === 'object') {
@@ -2788,22 +2763,6 @@
                     box.classList.remove('hidden');
                 } else {
                     box.classList.add('hidden');
-                }
-
-                // Important Gov / Disaster Alert Banner (Landslide, Flood, Dam, Collector)
-                importantWeatherAlert = (impAlertVal && impAlertVal.title) ? impAlertVal : null;
-                const impBanner = document.getElementById('important-gov-banner');
-                if (importantWeatherAlert) {
-                    document.getElementById('important-gov-tag').textContent = importantWeatherAlert.tag || "IMPORTANT GOV WEATHER ALERT";
-                    document.getElementById('important-gov-title').textContent = importantWeatherAlert.title;
-                    impBanner.classList.remove('hidden');
-                    // Also elevate into Newspaper lead story
-                    document.getElementById('newspaper-lead-title').textContent = importantWeatherAlert.title;
-                    document.getElementById('newspaper-lead-body').innerHTML = importantWeatherAlert.link
-                        ? `${importantWeatherAlert.tag || 'Urgent Weather Dispatch'} — <a href="${importantWeatherAlert.link}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-bold underline">Read official dispatch →</a>`
-                        : (importantWeatherAlert.tag || 'Urgent Weather Dispatch');
-                } else {
-                    impBanner.classList.add('hidden');
                 }
 
                 renderUnifiedDashboard();

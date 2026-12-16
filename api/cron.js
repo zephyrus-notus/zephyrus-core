@@ -270,19 +270,9 @@ const WEATHER_KEYWORDS = [
     "dam", "shutter", "wind", "hail", "drizzle", "temperature", "uv", "aqi", "climate"
 ];
 
-const CRITICAL_DISASTER_KEYWORDS = [
-    "landslide", "mudslide", "cloudburst", "flash flood", "cyclone", "red alert",
-    "dam shutter", "evacuation", "ndrf", "sdma", "collector", "rain holiday", "severe flood"
-];
-
 function isWeatherOnlyHeadline(title) {
     const t = title.toLowerCase();
     return WEATHER_KEYWORDS.some(k => t.includes(k));
-}
-
-function isCriticalGovDisaster(title) {
-    const t = title.toLowerCase();
-    return CRITICAL_DISASTER_KEYWORDS.some(k => t.includes(k));
 }
 
 async function syncWeatherNewsAndHolidays() {
@@ -304,23 +294,6 @@ async function syncWeatherNewsAndHolidays() {
 
         if (combined.length > 0) {
             await db.ref("kerala_weather/news_headlines").set({ updatedAt: Date.now(), articles: combined.slice(0, 15) });
-
-            const criticalItem = combined.find(a => isCriticalGovDisaster(a.title));
-            if (criticalItem) {
-                const lower = criticalItem.title.toLowerCase();
-                const tag = lower.includes("landslide") || lower.includes("mudslide")
-                    ? "LANDSLIDE / DISASTER ALERT"
-                    : lower.includes("flood") || lower.includes("dam")
-                        ? "FLOOD / DAM ALERT"
-                        : "IMPORTANT GOV WEATHER ALERT";
-                await db.ref("kerala_weather/important_alert").set({
-                    title: criticalItem.title,
-                    link: criticalItem.link,
-                    region: criticalItem.region,
-                    tag,
-                    detectedAt: Date.now()
-                });
-            }
 
             const holidayCandidate = combined.find(a => {
                 const t = a.title.toLowerCase();
