@@ -251,23 +251,65 @@ function parseRssItems(xml, regionLabel) {
     return items;
 }
 
+const WEATHER_KEYWORDS = [
+    "weather", "rain", "monsoon", "storm", "thunderstorm", "lightning", "flood",
+    "landslide", "mudslide", "cloudburst", "cyclone", "heatwave", "heat wave",
+    "imd", "red alert", "orange alert", "yellow alert", "collector", "holiday",
+    "dam", "shutter", "wind", "hail", "drizzle", "temperature", "uv", "aqi", "climate"
+];
+
+const CRITICAL_DISASTER_KEYWORDS = [
+    "landslide", "mudslide", "cloudburst", "flash flood", "cyclone", "red alert",
+    "dam shutter", "evacuation", "ndrf", "sdma", "collector", "rain holiday", "severe flood"
+];
+
+function isWeatherOnlyHeadline(title) {
+    const t = title.toLowerCase();
+    return WEATHER_KEYWORDS.some(k => t.includes(k));
+}
+
+function isCriticalGovDisaster(title) {
+    const t = title.toLowerCase();
+    return CRITICAL_DISASTER_KEYWORDS.some(k => t.includes(k));
+}
+
 async function syncWeatherNewsAndHolidays() {
     try {
         const feeds = [
-            { url: "https://news.google.com/rss/search?q=Ernakulam+OR+Muvattupuzha+OR+Kerala+rain+alert+OR+Collector+holiday&hl=en-IN&gl=IN&ceid=IN:en", region: "Local" },
-            { url: "https://news.google.com/rss/search?q=IMD+Kerala+weather+warning+monsoon+heatwave&hl=en-IN&gl=IN&ceid=IN:en", region: "State" },
-            { url: "https://news.google.com/rss/search?q=WMO+extreme+weather+climate+alert&hl=en&gl=US&ceid=US:en", region: "Global" }
+            { url: "https://news.google.com/rss/search?q=Ernakulam+OR+Idukki+OR+Wayanad+OR+Kerala+landslide+OR+flood+OR+rain+alert+OR+Collector&hl=en-IN&gl=IN&ceid=IN:en", region: "Local" },
+            { url: "https://news.google.com/rss/search?q=IMD+Kerala+weather+monsoon+cyclone+heatwave+warning&hl=en-IN&gl=IN&ceid=IN:en", region: "State" },
+            { url: "https://news.google.com/rss/search?q=WMO+extreme+weather+cyclone+flood+heatwave+warning&hl=en&gl=US&ceid=US:en", region: "Global" }
         ];
         const results = await Promise.allSettled(feeds.map(f => axios.get(f.url, { timeout: 5500 })));
         const combined = [];
         results.forEach((res, idx) => {
             if (res.status === "fulfilled" && typeof res.value.data === "string") {
-                combined.push(...parseRssItems(res.value.data, feeds[idx].region));
+                const weatherOnly = parseRssItems(res.value.data, feeds[idx].region)
+                    .filter(item => isWeatherOnlyHeadline(item.title));
+                combined.push(...weatherOnly);
             }
         });
 
         if (combined.length > 0) {
             await db.ref("kerala_weather/news_headlines").set({ updatedAt: Date.now(), articles: combined.slice(0, 15) });
+
+            const criticalItem = combined.find(a => isCriticalGovDisaster(a.title));
+            if (criticalItem) {
+                const lower = criticalItem.title.toLowerCase();
+                const tag = lower.includes("landslide") || lower.includes("mudslide")
+                    ? "LANDSLIDE / DISASTER ALERT"
+                    : lower.includes("flood") || lower.includes("dam")
+                        ? "FLOOD / DAM ALERT"
+                        : "IMPORTANT GOV WEATHER ALERT";
+                await db.ref("kerala_weather/important_alert").set({
+                    title: criticalItem.title,
+                    link: criticalItem.link,
+                    region: criticalItem.region,
+                    tag,
+                    detectedAt: Date.now()
+                });
+            }
+
             const holidayCandidate = combined.find(a => {
                 const t = a.title.toLowerCase();
                 return (t.includes("collector") || t.includes("holiday")) &&
