@@ -22,7 +22,9 @@ const ai = process.env.GEMINI_API_KEY
 
 const CAMPUS_LAT = 9.982;
 const CAMPUS_LON = 76.591;
-const ESP_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes strict window
+const ESP_TIMEOUT_MS = 30 * 60 * 1000;
+const MAX_SUBSCRIBERS = 1000; // Hard cap to stay within Spark limits (target <= 500-1000 users)
+const FCM_BATCH_SIZE = 500;   // Firebase sendEachForMulticast limit per request
 
 const STANDARD_THRESHOLDS = {
     tempMax: 34.5,
@@ -103,9 +105,20 @@ const ALERT_TEMPLATES = {
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
-function getCategoryFallback(category, collectorMessage = null) {
+function getCategoryFallback(category, collectorMessage = null, morningStats = null) {
     if (category === "redAlert" && collectorMessage) {
         return { title: "🚨 Red Alert · Ernakulam", body: collectorMessage.slice(0, 120) };
+    }
+    if (category === "morning" && morningStats) {
+        const hi = morningStats.maxTemp !== null ? `${Math.round(morningStats.maxTemp)}°C` : "warm";
+        const rainP = morningStats.rainProbMax ?? 0;
+        if (rainP >= 60) {
+            return { title: "☕ Good Morning, Kerala! ☔", body: `High ${hi} & ${rainP}% rain chance today — toss an umbrella in your bag before heading out!` };
+        }
+        if (morningStats.maxTemp >= 33) {
+            return { title: "☀️ Rise & Shine! 💧", body: `Heading up to ${hi} today — carry your water bottle & find shade at midday.` };
+        }
+        return pick(ALERT_TEMPLATES.morning);
     }
     return pick(ALERT_TEMPLATES[category] || ALERT_TEMPLATES.pleasant);
 }
@@ -181,8 +194,8 @@ async function sendMalfunctionEmailAlert(anomalies) {
     return false;
 }
 
-async function generateGeminiAlert(category, telemetry, collectorMessage = null) {
-    if (!ai) return getCategoryFallback(category, collectorMessage);
+async function generateGeminiAlert(category, telemetry, collectorMessage = null, morningStats = null) {
+    if (!ai) return getCategoryFallback(category, collectorMessage, morningStats);
 
     const examplePool = (ALERT_TEMPLATES[category] || ALERT_TEMPLATES.pleasant)
         .map(t => `- "${t.title} — ${t.body}"`).join('\n');
@@ -194,6 +207,7 @@ Generate ONE short, eye-catching push notification for category "${category}".
 LIVE TELEMETRY:
 - Temp: ${telemetry.temp ?? 'N/A'}°C | Humidity: ${telemetry.hum ?? 'N/A'}% | UV: ${telemetry.uv ?? 'N/A'}
 - Wind: ${telemetry.windSpeed ?? 0} km/h | Rain Prob: ${telemetry.precipProb ?? 0}% | WMO: ${telemetry.wmoCode}
+${morningStats ? `- Today Forecast High: ${morningStats.maxTemp}°C, Low: ${morningStats.minTemp}°C, Max Rain Chance: ${morningStats.rainProbMax}%` : ''}
 ${collectorMessage ? `- Collector Notice: ${collectorMessage}` : ''}
 
 STYLE EXAMPLES FOR THIS MODE:
@@ -201,7 +215,7 @@ ${examplePool}
 
 RULES:
 1. Keep title under 6 words with 1-2 eye-catching emojis.
-2. Keep body ultra-short (max 14-18 words) with casual Kerala warmth & practical care.
+2. Keep body ultra-short (max 15-18 words) with casual Kerala warmth & practical care (umbrella / water bottle / raincoat / chaya).
 3. Return ONLY valid JSON: {"title":"...","body":"..."}`;
 
     try {
@@ -218,7 +232,7 @@ RULES:
     } catch (err) {
         console.warn("Gemini fallback triggered:", err.message);
     }
-    return getCategoryFallback(category, collectorMessage);
+    return getCategoryFallback(category, collectorMessage, morningStats);
 }
 
 function parseRssItems(xml, regionLabel) {
@@ -244,7 +258,7 @@ async function syncWeatherNewsAndHolidays() {
             { url: "https://news.google.com/rss/search?q=IMD+Kerala+weather+warning+monsoon+heatwave&hl=en-IN&gl=IN&ceid=IN:en", region: "State" },
             { url: "https://news.google.com/rss/search?q=WMO+extreme+weather+climate+alert&hl=en&gl=US&ceid=US:en", region: "Global" }
         ];
-        const results = await Promise.allSettled(feeds.map(f => axios.get(f.url, { timeout: 6000 })));
+        const results = await Promise.allSettled(feeds.map(f => axios.get(f.url, { timeout: 5500 })));
         const combined = [];
         results.forEach((res, idx) => {
             if (res.status === "fulfilled" && typeof res.value.data === "string") {
@@ -267,11 +281,13 @@ async function syncWeatherNewsAndHolidays() {
                     status: "Pending Verification",
                     detectedAt: Date.now()
                 });
+                return holidayCandidate;
             }
         }
     } catch (e) {
         console.warn("RSS sync skipped:", e.message);
     }
+    return null;
 }
 
 function computeDistrictSeverity(wmoCode, tempC, windSpeed, precipMm) {
@@ -281,213 +297,15 @@ function computeDistrictSeverity(wmoCode, tempC, windSpeed, precipMm) {
     return "green";
 }
 
-export default async function handler(req, res) {
-    const authHeader = req.headers['authorization'];
-    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-        return res.status(401).json({ error: 'Unauthorized' });
-    }
+// Send FCM in batches of 500 (supports up to 1,000 subscribers cleanly)
+async function sendBatchedNotifications(tokens, title, body) {
+    let totalSent = 0;
+    const tokensToRemove = [];
 
-    const now = new Date();
-    const localDate = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
-    const currentHour = localDate.getHours();
-    const isQuiet = currentHour >= 21 || currentHour < 6;
-
-    try {
-        const campusUrl = `https://api.open-meteo.com/v1/forecast?latitude=${CAMPUS_LAT}&longitude=${CAMPUS_LON}&current=temperature_2m,relative_humidity_2m,weather_code,surface_pressure,uv_index,wind_speed_10m,precipitation&hourly=precipitation_probability&timezone=auto`;
-        const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${CAMPUS_LAT}&longitude=${CAMPUS_LON}&current=us_aqi`;
-        const lats = KERALA_DISTRICTS.map(d => d.lat).join(',');
-        const lons = KERALA_DISTRICTS.map(d => d.lon).join(',');
-        const keralaUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,precipitation,wind_speed_10m&timezone=auto`;
-
-        const [campusRes, aqiRes, keralaRes, paramSnap, adminAccessSnap, govSnap, lastSnap] = await Promise.all([
-            axios.get(campusUrl, { timeout: 7000 }),
-            axios.get(aqiUrl, { timeout: 7000 }).catch(() => ({ data: {} })),
-            axios.get(keralaUrl, { timeout: 7000 }).catch(() => ({ data: [] })),
-            db.ref('parameters').once('value'),
-            db.ref('admin_acess').once('value'),
-            db.ref('kerala_weather/district_collector_alerts').once('value'),
-            db.ref('system_monitor/alert_cooldowns').once('value'),
-            syncWeatherNewsAndHolidays()
-        ]);
-
-        const cur = campusRes.data.current || {};
-        const precipProb = campusRes.data.hourly?.precipitation_probability?.[currentHour] ?? 0;
-        const meteoAqi = aqiRes.data?.current?.us_aqi ?? null;
-
-        const p = paramSnap.exists() ? paramSnap.val() : {};
-        const adminData = adminAccessSnap.exists() ? adminAccessSnap.val() : {};
-        const lastSeen = Number(adminData.last_seen) || Number(p.timestamp) || 0;
-        const nowMs = Date.now();
-        const espOnline = lastSeen > 0 && (nowMs - lastSeen) <= ESP_TIMEOUT_MS;
-
-        // Keep admin_acess/is_online accurate with the 30-min rule
-        if (adminData.is_online !== espOnline) {
-            await db.ref('admin_acess/is_online').set(espOnline);
-        }
-
-        const meteoValues = {
-            temperature: cur.temperature_2m ?? null,
-            humidity: cur.relative_humidity_2m ?? null,
-            uv: cur.uv_index ?? null,
-            pressure: cur.surface_pressure ?? null,
-            aqi: meteoAqi
-        };
-
-        let rawEspPress = p.pressure ?? p.atmospheric_pressure ?? p.press ?? null;
-        if (rawEspPress !== null && Number(rawEspPress) > 2000) rawEspPress = Number(rawEspPress) / 100;
-
-        const espRainGauge = p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm ?? null;
-        const espRainSensor = p.rain_sensor ?? p.is_raining ?? p.rain_detected ?? null;
-        const espThunderstorm = p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector ?? null;
-
-        const espValues = espOnline ? {
-            temperature: p.temperature ?? p.temp ?? null,
-            humidity: p.humidity ?? p.hum ?? null,
-            uv: p.uv ?? p.uv_index ?? p.uvi ?? null,
-            pressure: rawEspPress,
-            aqi: p.air_quality ?? p.aqi ?? p.us_aqi ?? null
-        } : { temperature: null, humidity: null, uv: null, pressure: null, aqi: null };
-
-        const { anomalies, verified } = crossCheckSensors(espValues, meteoValues);
-        const last = lastSnap.exists() ? lastSnap.val() : {};
-        const govAlerts = govSnap.exists() ? govSnap.val() : {};
-
-        await db.ref('system_monitor/sensor_health').set({
-            espOnline,
-            status: anomalies.length > 0 ? "check_required" : "healthy",
-            anomalies,
-            checkedAt: nowMs
-        });
-
-        let emailAlertSent = false;
-        const minsSinceEmail = (nowMs - (last.lastMalfunctionEmailTime || 0)) / 60000;
-        if (anomalies.length > 0 && minsSinceEmail >= 360) {
-            emailAlertSent = await sendMalfunctionEmailAlert(anomalies);
-        }
-
-        // ONLY log to /weather_data_logs/records when ESP32 actually pushed new data!
-        let loggedNewEspRow = false;
-        const lastLoggedEspTime = Number(last.lastLoggedEspTime) || 0;
-        if (espOnline && lastSeen > lastLoggedEspTime && espValues.temperature !== null) {
-            await db.ref('weather_data_logs/records').push({
-                timestamp: lastSeen,
-                logged_at: nowMs,
-                esp_temp: espValues.temperature,
-                esp_hum: espValues.humidity,
-                esp_uv: espValues.uv,
-                esp_aqi: espValues.aqi,
-                esp_pressure: espValues.pressure,
-                esp_rain_gauge: espRainGauge,
-                esp_rain_detected: espRainSensor,
-                esp_thunderstorm: espThunderstorm,
-                meteo_temp: meteoValues.temperature,
-                meteo_hum: meteoValues.humidity,
-                meteo_precip_mm: cur.precipitation ?? 0,
-                meteo_uv: meteoValues.uv,
-                meteo_pressure: meteoValues.pressure,
-                meteo_aqi: meteoValues.aqi
-            });
-            loggedNewEspRow = true;
-        }
-
-        // Archive Red/Orange District Events
-        const todayKey = localDate.toISOString().slice(0, 10);
-        const keralaArr = Array.isArray(keralaRes.data) ? keralaRes.data : [];
-        const archivePromises = [];
-        keralaArr.forEach((distData, idx) => {
-            const dist = KERALA_DISTRICTS[idx];
-            const dc = distData?.current || {};
-            const autoLvl = computeDistrictSeverity(dc.weather_code ?? 0, dc.temperature_2m ?? 28, dc.wind_speed_10m ?? 0, dc.precipitation ?? 0);
-            const finalLvl = govAlerts[dist.key]?.level || autoLvl;
-            if (finalLvl === "red" || finalLvl === "orange") {
-                archivePromises.push(db.ref(`kerala_weather/severe_event_archive/${todayKey}_${dist.key}_${finalLvl}`).set({
-                    date: todayKey,
-                    district: dist.name,
-                    severity: finalLvl,
-                    temp: dc.temperature_2m ?? null,
-                    wind: dc.wind_speed_10m ?? null,
-                    message: govAlerts[dist.key]?.message || `${finalLvl.toUpperCase()} weather condition recorded.`,
-                    timestamp: nowMs
-                }));
-            }
-        });
-        await Promise.all(archivePromises);
-
-        const activeTemp = verified.temperature;
-        const activeHum = verified.humidity;
-        const activeUv = verified.uv;
-        const wmoCode = cur.weather_code ?? 0;
-        const windSpeed = cur.wind_speed_10m ?? 0;
-        const lightningOn = (espOnline && Boolean(espThunderstorm)) || [95, 96, 99].includes(wmoCode);
-        const espRaining = espOnline && (Boolean(espRainSensor) || (espRainGauge !== null && Number(espRainGauge) > 0));
-
-        const minsSinceRain = (nowMs - (last.lastRainAlertTime || 0)) / 60000;
-        const minsSinceHeat = (nowMs - (last.lastHeatAlertTime || 0)) / 60000;
-        const minsSinceWind = (nowMs - (last.lastWindAlertTime || 0)) / 60000;
-        const minsSinceGreeting = (nowMs - (last.lastGreetingTime || 0)) / 60000;
-
-        const ernAlert = govAlerts.ernakulam;
-        const govAlertId = ernAlert?.updatedAt ? `ern_${ernAlert.level}_${ernAlert.updatedAt}` : null;
-        const isNewGovRed = ernAlert && (ernAlert.level === "red" || ernAlert.level === "orange") && govAlertId !== last.lastGovAlertId;
-
-        const isHeavyRain = [63, 65, 67, 81, 82].includes(wmoCode) || (cur.precipitation ?? 0) >= 4 || (espRainGauge !== null && Number(espRainGauge) >= 5);
-        const isLightRain = espRaining || [51, 53, 55, 61, 80].includes(wmoCode) || precipProb >= STANDARD_THRESHOLDS.lightRainProb;
-        const isWindStorm = lightningOn || windSpeed >= STANDARD_THRESHOLDS.windStormSpeed || [95, 96, 99].includes(wmoCode);
-        const isScorching = (activeTemp !== null && activeTemp >= STANDARD_THRESHOLDS.tempMax) || (activeUv !== null && activeUv >= STANDARD_THRESHOLDS.uvMax);
-        const isScheduledSlot = [6, 9, 13, 17].includes(currentHour);
-
-        let category = null;
-        let cooldownField = null;
-
-        if (isNewGovRed) {
-            category = "redAlert"; cooldownField = "lastGovAlertId";
-        } else if (isWindStorm && minsSinceWind >= 60) {
-            category = "windStorm"; cooldownField = "lastWindAlertTime";
-        } else if (!isQuiet) {
-            if (isHeavyRain && minsSinceRain >= 90) {
-                category = "heavyRain"; cooldownField = "lastRainAlertTime";
-            } else if (isLightRain && minsSinceRain >= 120) {
-                category = "lightRain"; cooldownField = "lastRainAlertTime";
-            } else if (isScorching && minsSinceHeat >= 150) {
-                category = "scorching"; cooldownField = "lastHeatAlertTime";
-            } else if (isScheduledSlot && minsSinceGreeting >= 150) {
-                category = currentHour <= 9 ? "morning" : "pleasant";
-                cooldownField = "lastGreetingTime";
-            }
-        }
-
-        const updateTelemetry = {
-            ...last,
-            temperature: activeTemp,
-            weather_code: wmoCode,
-            is_severe: isWindStorm || isHeavyRain || Boolean(isNewGovRed),
-            timestamp: nowMs
-        };
-        if (loggedNewEspRow) updateTelemetry.lastLoggedEspTime = lastSeen;
-        if (emailAlertSent) updateTelemetry.lastMalfunctionEmailTime = nowMs;
-
-        if (!category) {
-            await db.ref('system_monitor/alert_cooldowns').set(updateTelemetry);
-            return res.status(200).json({ message: "Sync complete.", loggedNewEspRow, anomaliesFound: anomalies.length });
-        }
-
-        const payload = await generateGeminiAlert(
-            category,
-            { temp: activeTemp, hum: activeHum, uv: activeUv, windSpeed, precipProb, wmoCode },
-            ernAlert?.message
-        );
-
-        const tokensSnap = await db.ref('tokens').once('value');
-        if (!tokensSnap.exists()) {
-            await db.ref('system_monitor/alert_cooldowns').set(updateTelemetry);
-            return res.status(200).json({ message: "Sync complete. No subscribers.", category, loggedNewEspRow });
-        }
-
-        const tokens = [];
-        tokensSnap.forEach((child) => { if (child.val()?.token) tokens.push(child.val().token); });
-
+    for (let i = 0; i < tokens.length; i += FCM_BATCH_SIZE) {
+        const batch = tokens.slice(i, i + FCM_BATCH_SIZE);
         const response = await messaging.sendEachForMulticast({
-            notification: { title: payload.title, body: payload.body },
+            notification: { title, body },
             webpush: {
                 notification: {
                     icon: "https://zephyrus-f1a79.web.app/zephyrus-logo.png",
@@ -495,31 +313,279 @@ export default async function handler(req, res) {
                     renotify: true
                 }
             },
-            tokens
+            tokens: batch
         });
+        totalSent += response.successCount;
 
-        if (cooldownField === "lastGovAlertId") updateTelemetry.lastGovAlertId = govAlertId;
-        else if (cooldownField) updateTelemetry[cooldownField] = nowMs;
-        await db.ref('system_monitor/alert_cooldowns').set(updateTelemetry);
-
-        const tokensToRemove = [];
         response.responses.forEach((resp, idx) => {
             if (!resp.success) {
                 const errCode = resp.error?.code;
                 if (errCode === 'messaging/invalid-registration-token' || errCode === 'messaging/registration-token-not-registered') {
-                    const tokenKey = tokens[idx].replace(/[^a-zA-Z0-9]/g, "").slice(-64);
+                    const tokenKey = batch[idx].replace(/[^a-zA-Z0-9]/g, "").slice(-64);
                     tokensToRemove.push(db.ref(`tokens/${tokenKey}`).remove());
                 }
             }
         });
-        await Promise.all(tokensToRemove);
+    }
+
+    await Promise.all(tokensToRemove);
+    return { totalSent, removedCount: tokensToRemove.length };
+}
+
+export default async function handler(req, res) {
+    const authHeader = req.headers['authorization'];
+    if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    const nowMs = Date.now();
+    const localDate = new Date(new Date(nowMs).toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    const currentHour = localDate.getHours();
+    const currentMinute = localDate.getMinutes();
+    const todayKey = localDate.toISOString().slice(0, 10);
+    const isQuiet = currentHour >= 21 || currentHour < 6;
+
+    try {
+        // ============================================================
+        // 15-MINUTE CHECK: Gov of Kerala Collector Alerts + RSS Feeds
+        // ============================================================
+        const [govSnap, lastSnap, holidayMatch] = await Promise.all([
+            db.ref('kerala_weather/district_collector_alerts').once('value'),
+            db.ref('system_monitor/alert_cooldowns').once('value'),
+            syncWeatherNewsAndHolidays()
+        ]);
+
+        const govAlerts = govSnap.exists() ? govSnap.val() : {};
+        const last = lastSnap.exists() ? lastSnap.val() : {};
+
+        const ernAlert = govAlerts.ernakulam;
+        const govAlertId = ernAlert?.updatedAt ? `ern_${ernAlert.level}_${ernAlert.updatedAt}` : null;
+        const isNewGovAlert = ernAlert && (ernAlert.level === "red" || ernAlert.level === "orange") && govAlertId !== last.lastGovAlertId;
+
+        // Determine if it is time for the 30-MINUTE CHECK or COMPULSORY 6:00 AM PREDICTION
+        const minsSince30mCheck = (nowMs - (last.last30MinCheckTime || 0)) / 60000;
+        const isCompulsory6AmSlot = (currentHour === 6 && currentMinute < 30 && last.lastMorningPredictionDate !== todayKey);
+        const run30MinFullCheck = isCompulsory6AmSlot || minsSince30mCheck >= 27;
+
+        let category = null;
+        let cooldownField = null;
+        let morningStats = null;
+        let loggedNewEspRow = false;
+        let anomaliesCount = 0;
+        let telemetryForAI = { temp: last.temperature ?? null, hum: null, uv: null, windSpeed: 0, precipProb: 0, wmoCode: last.weather_code ?? 0 };
+        let updateTelemetry = { ...last, timestamp: nowMs };
+
+        // Priority 1: Immediate 15-min Gov of Kerala / Collector Alert
+        if (isNewGovAlert) {
+            category = "redAlert";
+            cooldownField = "lastGovAlertId";
+        }
+
+        // ============================================================
+        // 30-MINUTE CHECK: Full Weather, ESP Cross-Check, Logging & 6 AM Prediction
+        // ============================================================
+        if (run30MinFullCheck) {
+            const campusUrl = `https://api.open-meteo.com/v1/forecast?latitude=${CAMPUS_LAT}&longitude=${CAMPUS_LON}&current=temperature_2m,relative_humidity_2m,weather_code,surface_pressure,uv_index,wind_speed_10m,precipitation&hourly=precipitation_probability&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=1&timezone=auto`;
+            const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${CAMPUS_LAT}&longitude=${CAMPUS_LON}&current=us_aqi`;
+            const lats = KERALA_DISTRICTS.map(d => d.lat).join(',');
+            const lons = KERALA_DISTRICTS.map(d => d.lon).join(',');
+            const keralaUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,weather_code,precipitation,wind_speed_10m&timezone=auto`;
+
+            const [campusRes, aqiRes, keralaRes, paramSnap, adminAccessSnap] = await Promise.all([
+                axios.get(campusUrl, { timeout: 7000 }),
+                axios.get(aqiUrl, { timeout: 7000 }).catch(() => ({ data: {} })),
+                axios.get(keralaUrl, { timeout: 7000 }).catch(() => ({ data: [] })),
+                db.ref('parameters').once('value'),
+                db.ref('admin_acess').once('value')
+            ]);
+
+            const cur = campusRes.data.current || {};
+            const precipProb = campusRes.data.hourly?.precipitation_probability?.[currentHour] ?? 0;
+            morningStats = {
+                maxTemp: campusRes.data.daily?.temperature_2m_max?.[0] ?? null,
+                minTemp: campusRes.data.daily?.temperature_2m_min?.[0] ?? null,
+                rainProbMax: campusRes.data.daily?.precipitation_probability_max?.[0] ?? precipProb
+            };
+
+            const meteoAqi = aqiRes.data?.current?.us_aqi ?? null;
+            const p = paramSnap.exists() ? paramSnap.val() : {};
+            const adminData = adminAccessSnap.exists() ? adminAccessSnap.val() : {};
+            const lastSeen = Number(adminData.last_seen) || Number(p.timestamp) || 0;
+            const espOnline = lastSeen > 0 && (nowMs - lastSeen) <= ESP_TIMEOUT_MS;
+
+            if (adminData.is_online !== espOnline) {
+                await db.ref('admin_acess/is_online').set(espOnline);
+            }
+
+            const meteoValues = {
+                temperature: cur.temperature_2m ?? null,
+                humidity: cur.relative_humidity_2m ?? null,
+                uv: cur.uv_index ?? null,
+                pressure: cur.surface_pressure ?? null,
+                aqi: meteoAqi
+            };
+
+            let rawEspPress = p.pressure ?? p.atmospheric_pressure ?? p.press ?? null;
+            if (rawEspPress !== null && Number(rawEspPress) > 2000) rawEspPress = Number(rawEspPress) / 100;
+
+            const espRainGauge = p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm ?? null;
+            const espRainSensor = p.rain_sensor ?? p.is_raining ?? p.rain_detected ?? null;
+            const espThunderstorm = p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector ?? null;
+
+            const espValues = espOnline ? {
+                temperature: p.temperature ?? p.temp ?? null,
+                humidity: p.humidity ?? p.hum ?? null,
+                uv: p.uv ?? p.uv_index ?? p.uvi ?? null,
+                pressure: rawEspPress,
+                aqi: p.air_quality ?? p.aqi ?? p.us_aqi ?? null
+            } : { temperature: null, humidity: null, uv: null, pressure: null, aqi: null };
+
+            const { anomalies, verified } = crossCheckSensors(espValues, meteoValues);
+            anomaliesCount = anomalies.length;
+
+            await db.ref('system_monitor/sensor_health').set({
+                espOnline,
+                status: anomalies.length > 0 ? "check_required" : "healthy",
+                anomalies,
+                checkedAt: nowMs
+            });
+
+            const minsSinceEmail = (nowMs - (last.lastMalfunctionEmailTime || 0)) / 60000;
+            if (anomalies.length > 0 && minsSinceEmail >= 360) {
+                const emailSent = await sendMalfunctionEmailAlert(anomalies);
+                if (emailSent) updateTelemetry.lastMalfunctionEmailTime = nowMs;
+            }
+
+            // Log ONLY when ESP32 pushed new data
+            const lastLoggedEspTime = Number(last.lastLoggedEspTime) || 0;
+            if (espOnline && lastSeen > lastLoggedEspTime && espValues.temperature !== null) {
+                await db.ref('weather_data_logs/records').push({
+                    timestamp: lastSeen,
+                    logged_at: nowMs,
+                    esp_temp: espValues.temperature,
+                    esp_hum: espValues.humidity,
+                    esp_uv: espValues.uv,
+                    esp_aqi: espValues.aqi,
+                    esp_pressure: espValues.pressure,
+                    esp_rain_gauge: espRainGauge,
+                    esp_rain_detected: espRainSensor,
+                    esp_thunderstorm: espThunderstorm,
+                    meteo_temp: meteoValues.temperature,
+                    meteo_hum: meteoValues.humidity,
+                    meteo_precip_mm: cur.precipitation ?? 0,
+                    meteo_uv: meteoValues.uv,
+                    meteo_pressure: meteoValues.pressure,
+                    meteo_aqi: meteoValues.aqi
+                });
+                loggedNewEspRow = true;
+                updateTelemetry.lastLoggedEspTime = lastSeen;
+            }
+
+            // Archive Red/Orange District Events
+            const keralaArr = Array.isArray(keralaRes.data) ? keralaRes.data : [];
+            const archivePromises = [];
+            keralaArr.forEach((distData, idx) => {
+                const dist = KERALA_DISTRICTS[idx];
+                const dc = distData?.current || {};
+                const autoLvl = computeDistrictSeverity(dc.weather_code ?? 0, dc.temperature_2m ?? 28, dc.wind_speed_10m ?? 0, dc.precipitation ?? 0);
+                const finalLvl = govAlerts[dist.key]?.level || autoLvl;
+                if (finalLvl === "red" || finalLvl === "orange") {
+                    archivePromises.push(db.ref(`kerala_weather/severe_event_archive/${todayKey}_${dist.key}_${finalLvl}`).set({
+                        date: todayKey,
+                        district: dist.name,
+                        severity: finalLvl,
+                        temp: dc.temperature_2m ?? null,
+                        wind: dc.wind_speed_10m ?? null,
+                        message: govAlerts[dist.key]?.message || `${finalLvl.toUpperCase()} weather condition recorded.`,
+                        timestamp: nowMs
+                    }));
+                }
+            });
+            await Promise.all(archivePromises);
+
+            const activeTemp = verified.temperature;
+            const activeHum = verified.humidity;
+            const activeUv = verified.uv;
+            const wmoCode = cur.weather_code ?? 0;
+            const windSpeed = cur.wind_speed_10m ?? 0;
+            const lightningOn = (espOnline && Boolean(espThunderstorm)) || [95, 96, 99].includes(wmoCode);
+            const espRaining = espOnline && (Boolean(espRainSensor) || (espRainGauge !== null && Number(espRainGauge) > 0));
+
+            telemetryForAI = { temp: activeTemp, hum: activeHum, uv: activeUv, windSpeed, precipProb, wmoCode };
+            updateTelemetry.temperature = activeTemp;
+            updateTelemetry.weather_code = wmoCode;
+            updateTelemetry.is_severe = lightningOn || Boolean(isNewGovAlert);
+            updateTelemetry.last30MinCheckTime = nowMs;
+
+            if (!category) {
+                const minsSinceRain = (nowMs - (last.lastRainAlertTime || 0)) / 60000;
+                const minsSinceHeat = (nowMs - (last.lastHeatAlertTime || 0)) / 60000;
+                const minsSinceWind = (nowMs - (last.lastWindAlertTime || 0)) / 60000;
+
+                const isHeavyRain = [63, 65, 67, 81, 82].includes(wmoCode) || (cur.precipitation ?? 0) >= 4 || (espRainGauge !== null && Number(espRainGauge) >= 5);
+                const isLightRain = espRaining || [51, 53, 55, 61, 80].includes(wmoCode) || precipProb >= STANDARD_THRESHOLDS.lightRainProb;
+                const isWindStorm = lightningOn || windSpeed >= STANDARD_THRESHOLDS.windStormSpeed || [95, 96, 99].includes(wmoCode);
+                const isScorching = (activeTemp !== null && activeTemp >= STANDARD_THRESHOLDS.tempMax) || (activeUv !== null && activeUv >= STANDARD_THRESHOLDS.uvMax);
+
+                if (isCompulsory6AmSlot) {
+                    category = "morning";
+                    cooldownField = "lastMorningPredictionDate";
+                } else if (isWindStorm && minsSinceWind >= 60) {
+                    category = "windStorm";
+                    cooldownField = "lastWindAlertTime";
+                } else if (!isQuiet) {
+                    if (isHeavyRain && minsSinceRain >= 90) {
+                        category = "heavyRain";
+                        cooldownField = "lastRainAlertTime";
+                    } else if (isLightRain && minsSinceRain >= 120) {
+                        category = "lightRain";
+                        cooldownField = "lastRainAlertTime";
+                    } else if (isScorching && minsSinceHeat >= 150) {
+                        category = "scorching";
+                        cooldownField = "lastHeatAlertTime";
+                    }
+                }
+            }
+        }
+
+        if (!category) {
+            await db.ref('system_monitor/alert_cooldowns').set(updateTelemetry);
+            return res.status(200).json({
+                message: run30MinFullCheck ? "30-min check complete." : "15-min Gov alert check complete.",
+                loggedNewEspRow,
+                anomaliesCount,
+                holidayDetected: Boolean(holidayMatch)
+            });
+        }
+
+        const payload = await generateGeminiAlert(category, telemetryForAI, ernAlert?.message, morningStats);
+
+        // Fetch up to MAX_SUBSCRIBERS (1000) tokens
+        const tokensSnap = await db.ref('tokens').limitToFirst(MAX_SUBSCRIBERS).once('value');
+        if (!tokensSnap.exists()) {
+            await db.ref('system_monitor/alert_cooldowns').set(updateTelemetry);
+            return res.status(200).json({ message: "No subscribers.", category, loggedNewEspRow });
+        }
+
+        const tokens = [];
+        tokensSnap.forEach((child) => { if (child.val()?.token) tokens.push(child.val().token); });
+
+        const { totalSent, removedCount } = await sendBatchedNotifications(tokens, payload.title, payload.body);
+
+        if (cooldownField === "lastGovAlertId") updateTelemetry.lastGovAlertId = govAlertId;
+        else if (cooldownField === "lastMorningPredictionDate") updateTelemetry.lastMorningPredictionDate = todayKey;
+        else if (cooldownField) updateTelemetry[cooldownField] = nowMs;
+
+        await db.ref('system_monitor/alert_cooldowns').set(updateTelemetry);
 
         return res.status(200).json({
             success: true,
             category,
             title: payload.title,
-            loggedNewEspRow,
-            sentCount: response.successCount
+            subscriberCount: tokens.length,
+            sentCount: totalSent,
+            removedCount,
+            loggedNewEspRow
         });
     } catch (error) {
         console.error("Cron Execution Error:", error);

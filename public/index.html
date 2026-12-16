@@ -793,7 +793,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import {
-            getDatabase, ref, get, remove, set, onValue
+            getDatabase, ref, get, remove, set
         } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
         import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-messaging.js";
         import {
@@ -818,6 +818,15 @@
         const VAPID_PUBLIC_KEY = "BLU2tAQTYGe-L05Qhnd06ZHbwFuyih6OVcoLGrzMjAJfhJijsy9D8QRuphxyE40_CPfuwxP3w2gQtzrkRqLMx6g";
         let messagingInstance = null;
 
+        const RTDB_BASE = firebaseConfig.databaseURL;
+        const MAX_SUBSCRIBERS = 1000;
+
+        async function rtdbRestGet(nodePath, queryStr = "") {
+            const res = await fetch(`${RTDB_BASE}/${nodePath}.json${queryStr}`);
+            if (!res.ok) return null;
+            return res.json();
+        }
+
         async function registerPushSubscription() {
             try {
                 const supported = await isSupported().catch(() => false);
@@ -826,10 +835,21 @@
                 const token = await getToken(messagingInstance, { vapidKey: VAPID_PUBLIC_KEY });
                 if (!token) return false;
                 const tokenKey = token.replace(/[^a-zA-Z0-9]/g, "").slice(-64);
+
+                // Enforce 1000-user cap to stay within Firebase Spark limits
+                const existing = await rtdbRestGet(`tokens/${tokenKey}`);
+                if (!existing) {
+                    const shallow = await rtdbRestGet('tokens', '?shallow=true');
+                    const count = shallow && typeof shallow === 'object' ? Object.keys(shallow).length : 0;
+                    if (count >= MAX_SUBSCRIBERS) {
+                        showToast("Alert slots are full (1,000 max). Live dashboard alerts remain active.", "warn", true);
+                        return false;
+                    }
+                }
+
                 await set(ref(db, `tokens/${tokenKey}`), { token, savedAt: Date.now() });
 
                 onMessage(messagingInstance, async (payload) => {
-                    // Delete any old notifications before showing new one
                     try {
                         const reg = await navigator.serviceWorker.getRegistration();
                         if (reg) {
@@ -1028,6 +1048,7 @@
             const btn = document.getElementById('slide-toggle-btn');
             if (idx === 1) {
                 btn.textContent = "← Dashboard";
+                loadNewsHeadlinesOnce();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 btn.textContent = "📰 Newspaper →";
@@ -1928,6 +1949,7 @@
                     updatedAt: Date.now(),
                     updatedBy: auth.currentUser?.email || "admin"
                 });
+                await fetchCoreRtdbState();
                 showToast(`Ernakulam alert updated (${level.toUpperCase()}).`, "success", true);
             } catch {
                 showToast("Failed to publish alert (check database rules / auth).", "error", true);
@@ -1970,34 +1992,27 @@
 
         window.downloadDataset = async function(format = 'csv') {
             try {
-                // Read from /weather_data_logs/records AND legacy /log_monit /admin_acess/log_monit
-                const [cleanSnap, rootSnap, legacySnap] = await Promise.all([
-                    get(ref(db, 'weather_data_logs/records')),
-                    get(ref(db, 'log_monit')),
-                    get(ref(db, 'admin_acess/log_monit'))
+                // Read via lightweight REST so no persistent WebSocket is opened
+                const [cleanObj, rootObj, legacyObj] = await Promise.all([
+                    rtdbRestGet('weather_data_logs/records'),
+                    rtdbRestGet('log_monit'),
+                    rtdbRestGet('admin_acess/log_monit')
                 ]);
 
                 const records = [];
                 const refsToDelete = [];
 
-                if (cleanSnap.exists()) {
-                    cleanSnap.forEach(c => {
-                        const r = parseLogEntry(c.val());
-                        if (r) { records.push(r); refsToDelete.push(`weather_data_logs/records/${c.key}`); }
+                const collect = (obj, basePath) => {
+                    if (!obj || typeof obj !== 'object') return;
+                    Object.entries(obj).forEach(([k, val]) => {
+                        const r = parseLogEntry(val);
+                        if (r) { records.push(r); refsToDelete.push(`${basePath}/${k}`); }
                     });
-                }
-                if (rootSnap.exists()) {
-                    rootSnap.forEach(c => {
-                        const r = parseLogEntry(c.val());
-                        if (r) { records.push(r); refsToDelete.push(`log_monit/${c.key}`); }
-                    });
-                }
-                if (legacySnap.exists()) {
-                    legacySnap.forEach(c => {
-                        const r = parseLogEntry(c.val());
-                        if (r) { records.push(r); refsToDelete.push(`admin_acess/log_monit/${c.key}`); }
-                    });
-                }
+                };
+
+                collect(cleanObj, 'weather_data_logs/records');
+                collect(rootObj, 'log_monit');
+                collect(legacyObj, 'admin_acess/log_monit');
 
                 if (!records.length) { showToast("No recorded ESP data available yet.", "warn", true); return; }
 
@@ -2045,6 +2060,9 @@
             try {
                 await Promise.allSettled(downloadedRecords.map(p => remove(ref(db, p))));
                 downloadedRecords = [];
+                historyLoaded = false;
+                cleanLogs = []; rootLogs = []; legacyLogs = [];
+                allLogRecords = [];
                 document.getElementById('delete-downloaded-btn').disabled = true;
                 document.getElementById('download-ready-badge').textContent = "Cleaned up";
                 document.getElementById('download-ready-badge').className = "text-white/45";
@@ -2064,6 +2082,12 @@
             panels.forEach(p => document.getElementById(`panel-${p}`)?.classList.toggle('hidden', p !== activeSubPanel));
             document.querySelectorAll('.sub-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.panel === activeSubPanel));
 
+            if (activeSubPanel === 'trend') {
+                loadHistoryLogsOnce();
+            }
+            if (activeSubPanel === 'archive') {
+                loadSevereArchiveOnce();
+            }
             if (activeSubPanel === 'radar' && !radarInitialized) {
                 radarInitialized = true;
                 renderRadarIframe();
@@ -2290,104 +2314,109 @@
             renderHistoryChart();
         };
 
-        // --- REAL-TIME FIREBASE LISTENERS ---
-        onValue(ref(db, 'parameters'), (snap) => {
-            if (snap.exists()) {
-                const p = snap.val() || {};
-                espSensor.temperature = toFiniteNum(p.temperature ?? p.temp);
-                espSensor.humidity = toFiniteNum(p.humidity ?? p.hum);
-                espSensor.uv = toFiniteNum(p.uv ?? p.uv_index ?? p.uvi);
-                espSensor.aqi = toFiniteNum(p.air_quality ?? p.aqi ?? p.us_aqi);
-                espSensor.rainGauge = toFiniteNum(p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm);
-                espSensor.rainDetected = p.rain_sensor ?? p.is_raining ?? p.rain_detected ?? null;
-                espSensor.thunderstorm = p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector ?? null;
-                espSensor.lightningDistance = toFiniteNum(p.lightning_distance);
-                espSensor.sensorNames = p.sensor_names || {};
+        // --- SPARK-FRIENDLY 15-MIN REST SYNC & LAZY LOADERS (0 WebSocket Connections) ---
+        let historyLoaded = false, newsLoaded = false, archiveLoaded = false;
 
-                let rawPress = toFiniteNum(p.pressure ?? p.atmospheric_pressure ?? p.press);
-                if (rawPress !== null && rawPress > 2000) rawPress = rawPress / 100;
-                espSensor.pressure = rawPress;
+        async function fetchCoreRtdbState() {
+            try {
+                const [p, isOnlineVal, lastSeenVal, alertsVal, pendingVal] = await Promise.all([
+                    rtdbRestGet('parameters'),
+                    rtdbRestGet('admin_acess/is_online'),
+                    rtdbRestGet('admin_acess/last_seen'),
+                    rtdbRestGet('kerala_weather/district_collector_alerts'),
+                    rtdbRestGet('kerala_weather/rain_holiday_pending')
+                ]);
 
-                const paramTs = toFiniteNum(p.timestamp);
-                if (paramTs && paramTs > espLastSeenMs) espLastSeenMs = paramTs;
+                if (p && typeof p === 'object') {
+                    espSensor.temperature = toFiniteNum(p.temperature ?? p.temp);
+                    espSensor.humidity = toFiniteNum(p.humidity ?? p.hum);
+                    espSensor.uv = toFiniteNum(p.uv ?? p.uv_index ?? p.uvi);
+                    espSensor.aqi = toFiniteNum(p.air_quality ?? p.aqi ?? p.us_aqi);
+                    espSensor.rainGauge = toFiniteNum(p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm);
+                    espSensor.rainDetected = p.rain_sensor ?? p.is_raining ?? p.rain_detected ?? null;
+                    espSensor.thunderstorm = p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector ?? null;
+                    espSensor.lightningDistance = toFiniteNum(p.lightning_distance);
+                    espSensor.sensorNames = p.sensor_names || {};
+
+                    let rawPress = toFiniteNum(p.pressure ?? p.atmospheric_pressure ?? p.press);
+                    if (rawPress !== null && rawPress > 2000) rawPress = rawPress / 100;
+                    espSensor.pressure = rawPress;
+
+                    const paramTs = toFiniteNum(p.timestamp);
+                    if (paramTs && paramTs > espLastSeenMs) espLastSeenMs = paramTs;
+                }
+
+                const ts = Number(lastSeenVal) || 0;
+                if (ts > 0) espLastSeenMs = ts;
+                espIsOnlineFlag = typeof isOnlineVal === "boolean" ? isOnlineVal : null;
+
+                keralaGovAlerts = alertsVal && typeof alertsVal === 'object' ? alertsVal : {};
+                renderKeralaAlertsUI();
+
+                const box = document.getElementById('pending-holiday-box');
+                if (pendingVal && pendingVal.headline) {
+                    document.getElementById('pending-holiday-headline').textContent = pendingVal.headline;
+                    box.classList.remove('hidden');
+                } else {
+                    box.classList.add('hidden');
+                }
 
                 renderUnifiedDashboard();
-            }
-        });
+            } catch {}
+        }
 
-        onValue(ref(db, 'admin_acess'), (snap) => {
-            if (snap.exists()) {
-                const val = snap.val() || {};
-                const ts = Number(val.last_seen) || 0;
-                if (ts > 0) espLastSeenMs = ts;
-                espIsOnlineFlag = typeof val.is_online === "boolean" ? val.is_online : null;
-            }
-            renderUnifiedDashboard();
-        });
+        async function loadHistoryLogsOnce() {
+            if (historyLoaded) return;
+            historyLoaded = true;
+            try {
+                const q = '?orderBy="$key"&limitToLast=120';
+                const [cleanObj, rootObj, legacyObj] = await Promise.all([
+                    rtdbRestGet('weather_data_logs/records', q),
+                    rtdbRestGet('log_monit', q),
+                    rtdbRestGet('admin_acess/log_monit', q)
+                ]);
+                const extract = (obj) => obj && typeof obj === 'object' ? Object.values(obj).map(parseLogEntry).filter(Boolean) : [];
+                cleanLogs = extract(cleanObj);
+                rootLogs = extract(rootObj);
+                legacyLogs = extract(legacyObj);
+                mergeAndRenderHistory();
+            } catch { historyLoaded = false; }
+        }
 
-        onValue(ref(db, 'kerala_weather/district_collector_alerts'), (snap) => {
-            keralaGovAlerts = snap.exists() ? (snap.val() || {}) : {};
-            renderKeralaAlertsUI();
-            renderUnifiedDashboard();
-        });
+        async function loadNewsHeadlinesOnce() {
+            if (newsLoaded) return;
+            newsLoaded = true;
+            try {
+                const data = await rtdbRestGet('kerala_weather/news_headlines');
+                if (data && Array.isArray(data.articles)) {
+                    weatherNewsArticles = data.articles;
+                    renderWeatherNews();
+                }
+            } catch { newsLoaded = false; }
+        }
 
-        onValue(ref(db, 'kerala_weather/news_headlines'), (snap) => {
-            if (snap.exists() && Array.isArray(snap.val()?.articles)) {
-                weatherNewsArticles = snap.val().articles;
-                renderWeatherNews();
-            }
-        });
-
-        onValue(ref(db, 'kerala_weather/rain_holiday_pending'), (snap) => {
-            const box = document.getElementById('pending-holiday-box');
-            if (snap.exists() && snap.val()?.headline) {
-                document.getElementById('pending-holiday-headline').textContent = snap.val().headline;
-                box.classList.remove('hidden');
-            } else {
-                box.classList.add('hidden');
-            }
-        });
-
-        onValue(ref(db, 'kerala_weather/severe_event_archive'), (snap) => {
+        async function loadSevereArchiveOnce() {
+            if (archiveLoaded) return;
+            archiveLoaded = true;
             const list = document.getElementById('severe-archive-list');
-            if (!snap.exists()) {
-                list.innerHTML = '<p class="text-white/55 text-center py-6">No Red or Orange alerts archived yet.</p>';
-                return;
-            }
-            const entries = [];
-            snap.forEach(c => entries.push(c.val()));
-            entries.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-            list.innerHTML = entries.slice(0, 30).map(e => `
-                <div class="rounded-xl p-3 border ${e.severity === 'red' ? 'bg-red-500/15 border-red-400/40' : 'bg-orange-500/15 border-orange-400/40'}">
-                    <div class="flex justify-between items-center mb-1">
-                        <strong class="uppercase text-[11px]">${e.district} · ${e.severity} alert</strong>
-                        <span class="text-[10px] text-white/55 font-mono">${e.date || ''}</span>
+            try {
+                const data = await rtdbRestGet('kerala_weather/severe_event_archive', '?orderBy="$key"&limitToLast=30');
+                if (!data || typeof data !== 'object') {
+                    list.innerHTML = '<p class="text-white/55 text-center py-6">No Red or Orange alerts archived yet.</p>';
+                    return;
+                }
+                const entries = Object.values(data).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                list.innerHTML = entries.map(e => `
+                    <div class="rounded-xl p-3 border ${e.severity === 'red' ? 'bg-red-500/15 border-red-400/40' : 'bg-orange-500/15 border-orange-400/40'}">
+                        <div class="flex justify-between items-center mb-1">
+                            <strong class="uppercase text-[11px]">${e.district} · ${e.severity} alert</strong>
+                            <span class="text-[10px] text-white/55 font-mono">${e.date || ''}</span>
+                        </div>
+                        <p class="text-white/85">${e.message || ''}</p>
                     </div>
-                    <p class="text-white/85">${e.message || ''}</p>
-                </div>
-            `).join('');
-        });
-
-        onValue(ref(db, 'weather_data_logs/records'), (snapshot) => {
-            const arr = [];
-            if (snapshot.exists()) snapshot.forEach(c => { const r = parseLogEntry(c.val()); if (r) arr.push(r); });
-            cleanLogs = arr;
-            mergeAndRenderHistory();
-        });
-
-        onValue(ref(db, 'log_monit'), (snapshot) => {
-            const arr = [];
-            if (snapshot.exists()) snapshot.forEach(c => { const r = parseLogEntry(c.val()); if (r) arr.push(r); });
-            rootLogs = arr;
-            mergeAndRenderHistory();
-        });
-
-        onValue(ref(db, 'admin_acess/log_monit'), (snapshot) => {
-            const arr = [];
-            if (snapshot.exists()) snapshot.forEach(c => { const r = parseLogEntry(c.val()); if (r) arr.push(r); });
-            legacyLogs = arr;
-            mergeAndRenderHistory();
-        });
+                `).join('');
+            } catch { archiveLoaded = false; }
+        }
 
         // --- NOTIFICATIONS ---
         const notifToggle = document.getElementById('notif-toggle');
@@ -2408,8 +2437,8 @@
                 const token = await getToken(messagingInstance, { vapidKey: VAPID_PUBLIC_KEY });
                 if (token) {
                     const tokenKey = token.replace(/[^a-zA-Z0-9]/g, "").slice(-64);
-                    const tokenSnap = await get(ref(db, `tokens/${tokenKey}`));
-                    notifToggle.checked = tokenSnap.exists();
+                    const tokenVal = await rtdbRestGet(`tokens/${tokenKey}`);
+                    notifToggle.checked = Boolean(tokenVal);
                 } else notifToggle.checked = false;
             } catch { notifToggle.checked = false; }
         }
@@ -2496,11 +2525,17 @@
         });
 
         setInterval(renderUnifiedDashboard, 60 * 1000);
+        fetchCoreRtdbState();
         fetchForecast();
         fetchAirQuality();
         fetchKeralaDistricts();
-        // 15-minute refresh interval to retain free-tier limits
-        setInterval(() => { fetchForecast(); fetchAirQuality(); fetchKeralaDistricts(); }, REFRESH_INTERVAL_MS);
+        // 15-minute refresh interval for both Firebase REST and Open-Meteo (zero WebSockets)
+        setInterval(() => {
+            fetchCoreRtdbState();
+            fetchForecast();
+            fetchAirQuality();
+            fetchKeralaDistricts();
+        }, REFRESH_INTERVAL_MS);
     </script>
 </body>
 </html>
