@@ -287,20 +287,44 @@
                 <button onclick="closeParamModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer">✕</button>
             </div>
 
-            <div class="flex items-baseline justify-between bg-black/30 rounded-2xl px-4 py-3 mb-4 border border-white/10">
+            <div id="pm-single-read" class="flex items-baseline justify-between bg-black/30 rounded-2xl px-4 py-3 mb-4 border border-white/10">
                 <span class="text-xs text-white/60 uppercase tracking-wider">Current Reading</span>
                 <span class="text-2xl sm:text-3xl font-black text-white" id="pm-value">--</span>
             </div>
 
+            <!-- COMPARABLE DUAL-SOURCE GRID (SHOWN WHEN ESP32 + OPEN-SOURCE BOTH EXIST) -->
+            <div id="pm-compare-grid" class="hidden grid grid-cols-2 gap-2.5 mb-4">
+                <div class="rounded-2xl p-3 bg-emerald-500/15 border border-emerald-400/45 text-center">
+                    <p class="text-[9px] font-black uppercase tracking-widest text-emerald-300">● ESP32 Campus Sensor</p>
+                    <p class="text-xl sm:text-2xl font-black text-white mt-1" id="pm-esp-val">--</p>
+                </div>
+                <div class="rounded-2xl p-3 bg-white/5 border border-white/15 text-center">
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-sky-300">Open-Meteo (Data)</p>
+                    <p class="text-xl sm:text-2xl font-bold text-white/85 mt-1" id="pm-ref-val">--</p>
+                    <p class="text-[10px] font-mono text-white/55 mt-0.5" id="pm-diff-val">Δ --</p>
+                </div>
+            </div>
+
             <div class="space-y-3 text-xs leading-relaxed">
                 <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-blue-300 mb-1">Data Source</p>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-blue-300 mb-1">Sensor &amp; Data Origin</p>
                     <p class="text-white/90" id="pm-origin">--</p>
                 </div>
 
                 <div id="pm-how-wrap" class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-1">How It Works</p>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-1">How This Sensor Works</p>
                     <p class="text-white/85" id="pm-how">--</p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-purple-300 mb-1">Meaning &amp; Standard Value Scale</p>
+                    <p class="text-white/85" id="pm-meaning">--</p>
+                    <p class="text-[11px] font-mono text-cyan-200/90 mt-1.5" id="pm-bands">--</p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-rose-300 mb-1">Alert Threshold &amp; Calibration Limits</p>
+                    <p class="text-white/85 font-mono text-[11px]" id="pm-threshold">--</p>
                 </div>
 
                 <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
@@ -596,7 +620,10 @@
                     <!-- SUB-PANEL 1: TREND & GRAPH -->
                     <section id="panel-trend" class="hidden glass p-4 sm:p-6 panel-in">
                         <div class="flex flex-wrap justify-between items-center gap-3 mb-4 pb-3 border-b border-white/10">
-                            <h3 class="text-xs sm:text-sm font-black text-emerald-400 tracking-widest uppercase">The Flow of Time · Trend &amp; Graph</h3>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-emerald-400 tracking-widest uppercase">The Flow of Time · Trend &amp; Graph</h3>
+                                <p class="text-[10px] text-white/45 mt-0.5">Designed &amp; optimized by Nirmala Weather Station · Zephyrus (Historical ESP32 &amp; Open-Meteo data)</p>
+                            </div>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="setHistoryRange('6h')" class="pill-btn range-btn" data-range="6h">6H</button>
                                 <button onclick="setHistoryRange('24h')" class="pill-btn active range-btn" data-range="24h">24H</button>
@@ -619,7 +646,7 @@
                         <div class="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-white/10">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-black text-blue-400 tracking-widest uppercase">Hourly &amp; 7-Day Forecast</h3>
-                                <p class="text-[10px] text-white/45 mt-0.5">Forecast data feed: Open-Meteo API · Zephyrus UI</p>
+                                <p class="text-[10px] text-white/45 mt-0.5">Optimized by Nirmala Weather Station · Zephyrus · Weather data taken from Open-Meteo</p>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button onclick="setHourlyMode(6)" id="hourly-6-btn" class="pill-btn active">Next 6H</button>
@@ -643,7 +670,7 @@
                         <div class="flex flex-wrap justify-between items-center gap-3 pb-3 border-b border-white/10">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-black text-emerald-400 tracking-widest uppercase">🌴 Government of Kerala · District Alerts &amp; Map</h3>
-                                <p class="text-[10px] text-white/50 mt-0.5">Live district color status + Ernakulam Collector tracker · Map data: OpenStreetMap / CartoDB &amp; Open-Meteo</p>
+                                <p class="text-[10px] text-white/50 mt-0.5">Engineered by Nirmala Weather Station · Zephyrus · Map tiles &amp; district feed taken from OpenStreetMap / CartoDB &amp; Open-Meteo</p>
                             </div>
                             <div class="flex items-center gap-1.5 text-[10px] font-mono flex-wrap">
                                 <span class="px-2 py-0.5 rounded bg-red-500/25 text-red-200 border border-red-400/40">● RED</span>
@@ -697,7 +724,10 @@
                     <!-- SUB-PANEL 4: SEVERE ALERT ARCHIVE -->
                     <section id="panel-archive" class="hidden glass p-4 sm:p-6 panel-in">
                         <div class="flex justify-between items-center pb-3 mb-4 border-b border-white/10">
-                            <h3 class="text-xs sm:text-sm font-black text-red-400 tracking-widest uppercase">📜 Severe Alert &amp; Red-Alert Archive</h3>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-red-400 tracking-widest uppercase">📜 Severe Alert &amp; Red-Alert Archive</h3>
+                                <p class="text-[10px] text-white/45 mt-0.5">Curated by Nirmala Weather Station · Zephyrus Hazard Monitor</p>
+                            </div>
                             <button onclick="closeSubPanels()" class="pill-btn">✕</button>
                         </div>
                         <div id="severe-archive-list" class="space-y-2.5 text-xs max-h-72 overflow-y-auto">
@@ -708,7 +738,10 @@
                     <!-- SUB-PANEL 5: WIND & SUN DETAILS -->
                     <section id="panel-details" class="hidden glass p-4 sm:p-6 panel-in">
                         <div class="flex justify-between items-center pb-3 mb-4 border-b border-white/10">
-                            <h3 class="text-xs sm:text-sm font-black text-sky-400 tracking-widest uppercase">Wind, Solar Cycle &amp; Atmospheric Details</h3>
+                            <div>
+                                <h3 class="text-xs sm:text-sm font-black text-sky-400 tracking-widest uppercase">Wind, Solar Cycle &amp; Atmospheric Details</h3>
+                                <p class="text-[10px] text-white/45 mt-0.5">Optimized by Nirmala Weather Station · Zephyrus Atmospheric Engine · Data taken from Open-Meteo</p>
+                            </div>
                             <button onclick="closeSubPanels()" class="pill-btn">✕</button>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -763,7 +796,7 @@
                         <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-3 border-b border-white/10">
                             <div>
                                 <h3 class="text-xs sm:text-sm font-black text-cyan-300 tracking-widest uppercase">🛰️ Live Weather Radar · <span id="radar-zone-name">Muvattupuzha</span></h3>
-                                <p class="text-[10px] text-white/45 mt-0.5">Radar &amp; wind layer data: Windy / ECMWF · Embedded in Zephyrus</p>
+                                <p class="text-[10px] text-white/45 mt-0.5">Designed &amp; hosted in Nirmala Weather Station · Zephyrus · Radar data taken from Windy / ECMWF</p>
                             </div>
                             <div class="flex flex-wrap gap-1.5">
                                 <button onclick="setRadarLayer('rain')" class="pill-btn active radar-layer-btn" data-layer="rain">Rain</button>
@@ -993,63 +1026,84 @@
             aqi: { maxDiff: 75, minValid: 0, maxValid: 500, unit: "" }
         };
 
-        // Concise sensor descriptions (no "simple terms", no "if you connect...")
+        // Concise sensor metadata, physical meaning, standard value bands & alert thresholds
         const SENSOR_INFO = {
             temperature: {
                 icon: "🌡️",
                 title: "Ambient Temperature",
                 defaultSensorName: "ESP32 Digital Thermal Sensor (DHT22 / BME280)",
-                howItWorks: "A calibrated thermistor / bandgap sensing element changes electrical voltage with air temperature, sampled by the ESP32 microcontroller.",
-                openSourceOrigin: "Regional Open-Source Weather Station Model for the selected coordinates.",
+                howItWorks: "A precision thermistor / bandgap sensing element changes voltage proportionally with air temperature, sampled digitally by the ESP32 microcontroller.",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Meteorological temperature data taken from Open-Meteo).",
+                meaning: "Measures the kinetic thermal energy of ambient campus air in °C (or °F).",
+                valueBands: "18–26°C Pleasant · 27–31°C Warm · 32–34.4°C Hot · ≥34.5°C Scorching Heat",
+                thresholdLimit: "Alert Threshold: ≥ 34.5°C (Hydration / Heat Advisory) · Cross-Check Tolerance: ±6.0°C (Valid range: -10°C to 65°C)",
                 whyItMatters: "Indicates thermal comfort, heat stress risk, and daytime convection potential."
             },
             humidity: {
                 icon: "💧",
                 title: "Relative Humidity",
                 defaultSensorName: "ESP32 Capacitive Humidity Sensor (DHT22 / SHT31)",
-                howItWorks: "A moisture-absorbing dielectric polymer between capacitor plates shifts capacitance proportionally to ambient water vapor.",
-                openSourceOrigin: "Regional Open-Source Atmospheric Moisture Model for the selected coordinates.",
-                whyItMatters: "Affects perceived heat, dew formation, and approaching rain saturation."
+                howItWorks: "A moisture-absorbing dielectric polymer between capacitor plates shifts capacitance proportionally to surrounding water vapor.",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Atmospheric moisture data taken from Open-Meteo).",
+                meaning: "Percentage of water vapor currently held in the air compared to the maximum possible saturation at that temperature.",
+                valueBands: "30–60% Crisp · 61–80% Normal Kerala · 81–87% Muggy · ≥88% Saturated / Rain-ready",
+                thresholdLimit: "Alert Threshold: ≥ 88% High Humidity · Cross-Check Tolerance: ±25% (Valid range: 0% to 100%)",
+                whyItMatters: "Affects perceived heat index, sweat evaporation, dew formation, and approaching rain saturation."
             },
             uv: {
                 icon: "☀️",
                 title: "UV Radiation Index",
                 defaultSensorName: "ESP32 UV Photodiode Sensor (VEML6075 / GUVA-S12SD)",
-                howItWorks: "An ultraviolet-sensitive photodiode converts incoming UV-A and UV-B irradiance into photocurrent scaled to the standard UV Index.",
-                openSourceOrigin: "Open-Source Solar Radiative Transfer Model combining solar angle and cloud transmittance.",
-                whyItMatters: "Values of 6 or above signal strong ultraviolet exposure requiring shade and eye/skin protection."
+                howItWorks: "An ultraviolet photodiode converts incoming UV-A and UV-B solar irradiance into calibrated photocurrent scaled to the WMO UV Index.",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Solar UV irradiance data taken from Open-Meteo).",
+                meaning: "Dimensionless international index measuring peak solar ultraviolet radiation intensity reaching ground level.",
+                valueBands: "0–2 Low · 3–5 Moderate · 6–7 High · 8–10 Very High · ≥11 Extreme",
+                thresholdLimit: "Alert Threshold: ≥ 7.0 High UV Advisory · Cross-Check Tolerance: ±5.0 UV (Valid range: 0 to 20)",
+                whyItMatters: "Values of 6–7+ indicate strong ultraviolet exposure requiring shade, sunglasses, and sun protection."
             },
             aqi: {
                 icon: "🍃",
                 title: "Air Quality Index (AQI)",
                 defaultSensorName: "ESP32 Particulate & Gas Sensor (PMS5003 / MQ-135)",
-                howItWorks: "An optical laser scattering chamber counts fine airborne particulates (PM2.5/PM10) alongside gas concentration sensing.",
-                openSourceOrigin: "Open-Source Atmospheric Composition Model tracking PM2.5, PM10, and ozone.",
-                whyItMatters: "Tracks breathable air cleanliness across campus and flags hazy or polluted conditions."
+                howItWorks: "A laser light-scattering chamber counts airborne PM2.5/PM10 particles while the MOX gas element detects VOC/smoke resistance shifts.",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Air quality data taken from Open-Meteo Air Quality API).",
+                meaning: "Standard US-AQI scale summarizing fine particulate matter (PM2.5/PM10), ozone, and trace pollutant load.",
+                valueBands: "0–50 Good · 51–100 Moderate · 101–150 Unhealthy for Sensitive Groups · >150 Unhealthy",
+                thresholdLimit: "Alert Threshold: > 100 AQI Advisory · Cross-Check Tolerance: ±75 AQI (Valid range: 0 to 500)",
+                whyItMatters: "Tracks breathable air cleanliness across campus and flags smoke, haze, or dust buildup."
             },
             pressure: {
                 icon: "🧭",
                 title: "Atmospheric Pressure",
                 defaultSensorName: "ESP32 MEMS Barometric Sensor (BMP280 / BME280)",
-                howItWorks: "A microscopic silicon diaphragm deflects under atmospheric weight, measured via piezo-resistive bridge elements in hectopascals (hPa).",
-                openSourceOrigin: "Regional Open-Source Surface Barometric Model for Muvattupuzha.",
-                whyItMatters: "High pressure favors clear weather; rapid pressure drops precede squalls, monsoon bursts, or storms."
+                howItWorks: "A microscopic silicon diaphragm deflects under air column weight, converted by piezo-resistive bridge elements into hectopascals (hPa).",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Barometric surface data taken from Open-Meteo).",
+                meaning: "Weight of the atmospheric column pressing down on Nirmala Hills per unit area in hPa (millibars).",
+                valueBands: "≥1015 hPa High / Fair · 1008–1014 hPa Normal · 1001–1007 hPa Low / Unsettled · ≤1000 hPa Deep Trough / Storm",
+                thresholdLimit: "Storm Watch: Rapid drop or < 1005 hPa · Cross-Check Tolerance: ±18 hPa (Valid range: 850 to 1100 hPa)",
+                whyItMatters: "Steady/rising pressure favors clear weather; falling pressure often precedes monsoon bursts or squalls."
             },
             rain_gauge: {
                 icon: "🌧️",
                 title: "Rain Water Gauge",
                 defaultSensorName: "ESP32 Tipping-Bucket Rain Gauge & Rain Sensor",
-                howItWorks: "Rainwater fills a calibrated tipping bucket that triggers a magnetic reed pulse per millimeter, paired with a resistive rain-drop plate.",
-                openSourceOrigin: "Regional Open-Source Precipitation Accumulation Estimate.",
-                whyItMatters: "Measures actual rainfall volume at campus for flood, runoff, and monsoon tracking."
+                howItWorks: "Collected rainwater fills a calibrated seesaw bucket that triggers a magnetic reed pulse per millimeter, paired with a rain-drop plate.",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Precipitation estimate taken from Open-Meteo).",
+                meaning: "Accumulated liquid rainfall depth measured at the campus collector funnel in millimeters (mm).",
+                valueBands: "0 mm Dry · 0.1–2.4 mm/h Light Drizzle · 2.5–7.5 mm/h Moderate Rain · ≥5.0 mm Trigger Heavy Rain Alert",
+                thresholdLimit: "Alert Threshold: ≥ 5.0 mm Heavy Rain Mode · Tipping Resolution: ~0.2–0.3 mm per reed pulse",
+                whyItMatters: "Measures real local rainfall volume at Nirmala College for runoff, flood, and monsoon alerts."
             },
             lightning: {
                 icon: "⚡",
                 title: "Thunderstorm & Lightning Alert",
                 defaultSensorName: "ESP32 RF Lightning Sensor (AS3935)",
-                howItWorks: "A 500 kHz tuned receiver detects electromagnetic RF pulses emitted by lightning discharges and estimates storm cell proximity.",
-                openSourceOrigin: "Regional Storm Radar & Thunderstorm Instability Detection.",
-                whyItMatters: "Provides immediate warning when electrical storm activity develops nearby."
+                howItWorks: "A 500 kHz tuned RF receiver detects electromagnetic sferics pulses from lightning discharges and estimates storm front distance.",
+                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Convective storm code taken from Open-Meteo WMO 95–99).",
+                meaning: "Detects nearby electrical discharge bursts or WMO thunderstorm instability around Muvattupuzha.",
+                valueBands: "Clear (No discharge) · Distant Cell (>15 km) · Active Campus Storm (≤15 km or WMO ≥95)",
+                thresholdLimit: "Alert Threshold: Immediate Storm Alert on RF strike detection or WMO code ≥ 95 (Wind ≥ 28 km/h)",
+                whyItMatters: "Provides immediate warning to unplug sensitive lab electronics and move indoors during electrical storms."
             }
         };
 
@@ -1519,13 +1573,41 @@
             document.getElementById('pm-title').textContent = meta.title;
             document.getElementById('pm-value').textContent = valStr;
 
+            const singleReadEl = document.getElementById('pm-single-read');
+            const compareGridEl = document.getElementById('pm-compare-grid');
             const howWrap = document.getElementById('pm-how-wrap');
             const box = document.getElementById('pm-crosscheck-box');
+
+            const formatRefForKey = (k, rawVal) => {
+                if (rawVal === null || rawVal === undefined) return "--";
+                if (k === "temperature") return formatTemp(rawVal, 1);
+                if (k === "humidity") return `${Math.round(rawVal)}%`;
+                if (k === "uv") return Number(rawVal).toFixed(1);
+                if (k === "aqi") return `${Math.round(rawVal)} AQI`;
+                if (k === "pressure") return `${Math.round(rawVal)} hPa`;
+                return String(rawVal);
+            };
+
+            if (isEsp && espRaw !== null && refRaw !== null && key !== "lightning" && key !== "rain_gauge") {
+                singleReadEl.classList.add('hidden');
+                compareGridEl.classList.remove('hidden');
+                document.getElementById('pm-esp-val').textContent = formatRefForKey(key, espRaw);
+                document.getElementById('pm-ref-val').textContent = formatRefForKey(key, refRaw);
+                const diffNum = key === "temperature" && tempUnit === 'F'
+                    ? (Number(espRaw) - Number(refRaw)) * 1.8
+                    : (Number(espRaw) - Number(refRaw));
+                const sign = diffNum >= 0 ? "+" : "";
+                const unitSuffix = key === "temperature" ? `°${tempUnit}` : (key === "humidity" ? "%" : key === "pressure" ? " hPa" : "");
+                document.getElementById('pm-diff-val').textContent = `Diff: ${sign}${diffNum.toFixed(1)}${unitSuffix}`;
+            } else {
+                singleReadEl.classList.remove('hidden');
+                compareGridEl.classList.add('hidden');
+            }
 
             if (isEsp) {
                 document.getElementById('pm-source-badge').textContent = `● Sensor: ${sensorName}`;
                 document.getElementById('pm-source-badge').className = "text-xs text-emerald-300 font-semibold mt-0.5";
-                document.getElementById('pm-origin').textContent = `Measured at Nirmala College campus via ${sensorName}.`;
+                document.getElementById('pm-origin').textContent = `Live campus reading from Nirmala Weather Station via ${sensorName}${refRaw !== null ? ' (comparable with Open-Meteo regional data above)' : ''}.`;
                 howWrap.classList.remove('hidden');
                 document.getElementById('pm-how').textContent = meta.howItWorks;
 
@@ -1540,13 +1622,16 @@
                     box.classList.add('hidden');
                 }
             } else {
-                document.getElementById('pm-source-badge').textContent = "Regional Meteorological Station Data";
+                document.getElementById('pm-source-badge').textContent = "Nirmala Weather Station · Open-Source Data";
                 document.getElementById('pm-source-badge').className = "text-xs text-sky-300 font-semibold mt-0.5";
                 document.getElementById('pm-origin').textContent = meta.openSourceOrigin;
                 howWrap.classList.add('hidden');
                 box.classList.add('hidden');
             }
 
+            document.getElementById('pm-meaning').textContent = meta.meaning || "";
+            document.getElementById('pm-bands').textContent = meta.valueBands || "";
+            document.getElementById('pm-threshold').textContent = meta.thresholdLimit || "";
             document.getElementById('pm-why').textContent = meta.whyItMatters;
             document.getElementById('param-modal-overlay').classList.add('visible');
         };
@@ -1736,7 +1821,7 @@
             setCardSourceNote('src-note-uv', uvRes.fromEsp, meteo.uv !== null ? meteo.uv.toFixed(1) : null);
             setCardSourceNote('src-note-aqi', aqiRes.fromEsp, meteo.aqi !== null ? Math.round(meteo.aqi) : null);
 
-            document.getElementById('hero-subtitle').textContent = `${activeZoneName} · Weather Overview`;
+            document.getElementById('hero-subtitle').textContent = `Nirmala Weather Station · Zephyrus (${activeZoneName})`;
 
             document.getElementById('temp-display').textContent = formatTemp(activeTemp, 1);
             if (activeTemp !== null) {
