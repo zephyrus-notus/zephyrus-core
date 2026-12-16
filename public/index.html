@@ -523,29 +523,51 @@
                         </div>
                     </div>
 
-                    <!-- NIRMALA LOCAL WEATHER STATION HEADING + 4-CARD PARAMETER GRID -->
+                    <!-- NIRMALA LOCAL WEATHER STATION HEADING + VISIBLE COMPARISON + 4-CARD PARAMETER GRID -->
                     <section id="local-station-section" class="space-y-3 transition-all duration-300">
                         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
                             <div class="flex items-center gap-2.5">
                                 <span class="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-blue-500"></span>
                                 <div>
-                                    <h3 class="text-xs sm:text-sm font-black uppercase tracking-[0.18em] text-white">Nirmala Local Weather Station</h3>
-                                    <p class="text-[10px] text-white/55 tracking-wide">Campus IoT Sensor Array · Primary ESP32 Telemetry</p>
+                                    <h3 id="station-main-heading" class="text-xs sm:text-sm font-black uppercase tracking-[0.18em] text-white">Nirmala Weather Station</h3>
+                                    <p id="station-sub-heading" class="text-[10px] text-white/55 tracking-wide">Regional Meteorological Feed · Open-Meteo</p>
                                 </div>
                             </div>
                             <p id="station-mode-note" class="text-[10px] font-mono text-white/55 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full">
-                                IoT Station · Regional feed: Open-Meteo
+                                Open-Meteo Regional Data
                             </p>
                         </div>
 
-                        <!-- EYE-CATCHING LIVE ESP32 HARDWARE STRIP (VISIBLE ONLY WHEN ESP32 CONNECTS) -->
-                        <div id="esp-live-banner" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                            <div class="flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                <span class="font-black tracking-wider uppercase text-emerald-300">ESP32 Hardware Telemetry Active</span>
-                                <span class="text-white/65 hidden sm:inline">· College sensors prioritized above regional feeds</span>
+                        <!-- EYE-CATCHING LIVE ESP32 HARDWARE STRIP + VISIBLE LOCAL VS OPEN-METEO COMPARISON -->
+                        <div id="esp-live-banner" class="hidden space-y-2.5">
+                            <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span class="font-black tracking-wider uppercase text-emerald-300">LOCAL DATA ACTIVE · ESP32 HARDWARE</span>
+                                    <span class="text-white/65 hidden sm:inline">· Live comparison with Open-Meteo open-source feed</span>
+                                </div>
+                                <span class="text-[10px] font-mono text-white/65" id="esp-sensor-count-chip">Comparable readings below</span>
                             </div>
-                            <span class="text-[10px] font-mono text-white/60" id="esp-sensor-count-chip">Open-Meteo ref shown below each reading</span>
+
+                            <!-- VISIBLE SIDE-BY-SIDE COMPARISON BAR (LOCAL ESP32 vs OPEN-METEO) -->
+                            <div id="live-comparison-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
+                                <div class="rounded-xl bg-black/30 border border-white/15 px-3 py-2 flex flex-col justify-between">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-white/50">Temp · Local vs Open-Meteo</span>
+                                    <div class="flex items-baseline justify-between gap-1 mt-1" id="cmp-temp-row">--</div>
+                                </div>
+                                <div class="rounded-xl bg-black/30 border border-white/15 px-3 py-2 flex flex-col justify-between">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-white/50">Humidity · Local vs Open-Meteo</span>
+                                    <div class="flex items-baseline justify-between gap-1 mt-1" id="cmp-hum-row">--</div>
+                                </div>
+                                <div class="rounded-xl bg-black/30 border border-white/15 px-3 py-2 flex flex-col justify-between">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-white/50" id="cmp-extra-label">Pressure · Local vs Open-Meteo</span>
+                                    <div class="flex items-baseline justify-between gap-1 mt-1" id="cmp-extra-row">--</div>
+                                </div>
+                                <div onclick="showParamDetail('rain_gauge')" id="cmp-rain-card" class="rounded-xl bg-black/30 border border-white/15 px-3 py-2 flex flex-col justify-between cursor-pointer hover:border-teal-400/50 transition-colors">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider text-teal-300">Rain Gauge &amp; Water Amount</span>
+                                    <div class="flex items-baseline justify-between gap-1 mt-1" id="cmp-rain-row">--</div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -1560,7 +1582,9 @@
                 valStr = v !== null ? `${Math.round(v)} hPa` : "-- hPa";
             } else if (key === "rain_gauge") {
                 isEsp = espOnline && espSensor.rainGauge !== null;
-                const v = isEsp ? espSensor.rainGauge : meteo.precipMm;
+                espRaw = isEsp ? espSensor.rainGauge : null;
+                refRaw = meteo.precipMm ?? 0;
+                const v = isEsp ? espRaw : refRaw;
                 valStr = v !== null ? `${Number(v).toFixed(1)} mm` : "0.0 mm";
             } else if (key === "lightning") {
                 const l = parseLightningStatus();
@@ -1585,10 +1609,11 @@
                 if (k === "uv") return Number(rawVal).toFixed(1);
                 if (k === "aqi") return `${Math.round(rawVal)} AQI`;
                 if (k === "pressure") return `${Math.round(rawVal)} hPa`;
+                if (k === "rain_gauge") return `${Number(rawVal).toFixed(1)} mm`;
                 return String(rawVal);
             };
 
-            if (isEsp && espRaw !== null && refRaw !== null && key !== "lightning" && key !== "rain_gauge") {
+            if (isEsp && espRaw !== null && refRaw !== null && key !== "lightning") {
                 singleReadEl.classList.add('hidden');
                 compareGridEl.classList.remove('hidden');
                 document.getElementById('pm-esp-val').textContent = formatRefForKey(key, espRaw);
@@ -1597,7 +1622,7 @@
                     ? (Number(espRaw) - Number(refRaw)) * 1.8
                     : (Number(espRaw) - Number(refRaw));
                 const sign = diffNum >= 0 ? "+" : "";
-                const unitSuffix = key === "temperature" ? `°${tempUnit}` : (key === "humidity" ? "%" : key === "pressure" ? " hPa" : "");
+                const unitSuffix = key === "temperature" ? `°${tempUnit}` : (key === "humidity" ? "%" : key === "pressure" ? " hPa" : key === "rain_gauge" ? " mm" : "");
                 document.getElementById('pm-diff-val').textContent = `Diff: ${sign}${diffNum.toFixed(1)}${unitSuffix}`;
             } else {
                 singleReadEl.classList.remove('hidden');
@@ -1708,13 +1733,13 @@
             const val = document.getElementById(valueId);
             if (badge) {
                 if (fromEsp) {
-                    badge.textContent = "● ESP32";
+                    badge.textContent = "● LOCAL DATA";
                     badge.className = "px-2 py-0.5 rounded-full text-[9px] font-black tracking-wider bg-emerald-500/25 text-emerald-300 border border-emerald-400/55 shadow-sm shadow-emerald-500/30";
-                    badge.title = "Live ESP32 Hardware Sensor";
+                    badge.title = "Local Data (ESP32 Hardware Sensor)";
                 } else {
                     badge.textContent = "Open-Meteo";
                     badge.className = "px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/5 text-white/45 border border-white/10";
-                    badge.title = "Open-source Regional Feed";
+                    badge.title = "Open-Meteo Regional Feed";
                 }
             }
             if (card) card.classList.toggle('esp-card-live', Boolean(fromEsp));
@@ -1773,13 +1798,14 @@
             applyCardHardwareHighlight('src-aqi', 'card-aqi', 'aqi-display', aqiRes.fromEsp);
 
             const liveHardwareCount = [tRes.fromEsp, hRes.fromEsp, uvRes.fromEsp, pRes.fromEsp, aqiRes.fromEsp].filter(Boolean).length;
+            const hasLocalHardware = espOnline && (liveHardwareCount > 0 || espSensor.rainGauge !== null || espSensor.rainDetected !== null || espSensor.thunderstorm !== null);
             const stationEl = document.getElementById('local-station-section');
             const summaryEl = document.getElementById('intel-warning');
             const espBannerEl = document.getElementById('esp-live-banner');
             const espCountEl = document.getElementById('esp-sensor-count-chip');
 
             if (stationEl && summaryEl && stationEl.parentNode === summaryEl.parentNode) {
-                if (espOnline) {
+                if (hasLocalHardware) {
                     if (stationEl.nextElementSibling !== summaryEl) {
                         stationEl.parentNode.insertBefore(stationEl, summaryEl);
                     }
@@ -1788,19 +1814,81 @@
                 }
             }
 
-            if (stationEl) stationEl.classList.toggle('esp-station-active', espOnline);
-            if (espBannerEl) espBannerEl.classList.toggle('hidden', !espOnline);
-            if (espCountEl && espOnline) {
-                espCountEl.textContent = `${liveHardwareCount} live sensor${liveHardwareCount === 1 ? '' : 's'} active · Open-Meteo ref below`;
+            const mainHeadEl = document.getElementById('station-main-heading');
+            const subHeadEl = document.getElementById('station-sub-heading');
+
+            if (mainHeadEl && subHeadEl) {
+                if (hasLocalHardware) {
+                    mainHeadEl.textContent = "Local Data · Nirmala Weather Station";
+                    subHeadEl.textContent = "Campus IoT Sensor Telemetry (ESP32 Hardware + Open-Meteo Comparison)";
+                } else {
+                    mainHeadEl.textContent = "Nirmala Weather Station";
+                    subHeadEl.textContent = "Regional Meteorological Feed · Open-Meteo (ESP32 Standby)";
+                }
+            }
+
+            if (stationEl) stationEl.classList.toggle('esp-station-active', hasLocalHardware);
+            if (espBannerEl) espBannerEl.classList.toggle('hidden', !hasLocalHardware);
+            if (espCountEl && hasLocalHardware) {
+                espCountEl.textContent = `${liveHardwareCount} local sensor${liveHardwareCount === 1 ? '' : 's'} active`;
+            }
+
+            // Populate visible side-by-side comparison strip (Local vs Open-Meteo + Rain Gauge Water Amount)
+            if (hasLocalHardware) {
+                const cmpTempEl = document.getElementById('cmp-temp-row');
+                if (cmpTempEl) {
+                    const localT = tRes.fromEsp ? formatTemp(espSensor.temperature, 1) : '<span class="text-white/40">No ESP</span>';
+                    const meteoT = meteo.temperature !== null ? formatTemp(meteo.temperature, 1) : '--';
+                    const dT = (tRes.fromEsp && meteo.temperature !== null)
+                        ? (() => { const d = (espSensor.temperature - meteo.temperature) * (tempUnit === 'F' ? 1.8 : 1); return `${d >= 0 ? '+' : ''}${d.toFixed(1)}°`; })()
+                        : '';
+                    cmpTempEl.innerHTML = `<span class="font-black text-emerald-300">${localT}</span><span class="text-[10px] text-white/60 font-mono">Open-Meteo: ${meteoT} ${dT ? `(${dT})` : ''}</span>`;
+                }
+
+                const cmpHumEl = document.getElementById('cmp-hum-row');
+                if (cmpHumEl) {
+                    const localH = hRes.fromEsp ? `${Math.round(espSensor.humidity)}%` : '<span class="text-white/40">No ESP</span>';
+                    const meteoH = meteo.humidity !== null ? `${Math.round(meteo.humidity)}%` : '--';
+                    const dH = (hRes.fromEsp && meteo.humidity !== null)
+                        ? (() => { const d = Math.round(espSensor.humidity - meteo.humidity); return `${d >= 0 ? '+' : ''}${d}%`; })()
+                        : '';
+                    cmpHumEl.innerHTML = `<span class="font-black text-emerald-300">${localH}</span><span class="text-[10px] text-white/60 font-mono">Open-Meteo: ${meteoH} ${dH ? `(${dH})` : ''}</span>`;
+                }
+
+                const cmpExtraLbl = document.getElementById('cmp-extra-label');
+                const cmpExtraEl = document.getElementById('cmp-extra-row');
+                if (cmpExtraLbl && cmpExtraEl) {
+                    if (pRes.fromEsp || meteo.pressure !== null) {
+                        cmpExtraLbl.textContent = "Pressure · Local vs Open-Meteo";
+                        const localP = pRes.fromEsp ? `${Math.round(espSensor.pressure)} hPa` : '<span class="text-white/40">No ESP</span>';
+                        const meteoP = meteo.pressure !== null ? `${Math.round(meteo.pressure)} hPa` : '--';
+                        cmpExtraEl.innerHTML = `<span class="font-black text-emerald-300">${localP}</span><span class="text-[10px] text-white/60 font-mono">Open-Meteo: ${meteoP}</span>`;
+                    }
+                }
+
+                const cmpRainEl = document.getElementById('cmp-rain-row');
+                const cmpRainCard = document.getElementById('cmp-rain-card');
+                if (cmpRainEl) {
+                    const rainingNow = isEspRaining || meteo.precipMm > 0 || meteo.wmoCode >= 51;
+                    const localRainText = espSensor.rainGauge !== null
+                        ? `${Number(espSensor.rainGauge).toFixed(1)} mm`
+                        : (espSensor.rainDetected ? "Wet (Rain)" : "0.0 mm");
+                    const meteoRainText = `${(meteo.precipMm ?? 0).toFixed(1)} mm`;
+                    cmpRainEl.innerHTML = `<span class="font-black ${rainingNow ? 'text-teal-300' : 'text-emerald-300'}">${localRainText}</span><span class="text-[10px] text-white/60 font-mono">Open-Meteo: ${meteoRainText}</span>`;
+                    if (cmpRainCard) {
+                        cmpRainCard.classList.toggle('border-teal-400/55', rainingNow);
+                        cmpRainCard.classList.toggle('bg-teal-950/40', rainingNow);
+                    }
+                }
             }
 
             const modeNoteEl = document.getElementById('station-mode-note');
             if (modeNoteEl) {
-                if (espOnline) {
-                    modeNoteEl.textContent = "ESP32 Connected · Ref data: Open-Meteo";
+                if (hasLocalHardware) {
+                    modeNoteEl.textContent = "Local Data (ESP32) + Open-Meteo";
                     modeNoteEl.className = "text-[10px] font-mono font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/45 px-2.5 py-1 rounded-full";
                 } else {
-                    modeNoteEl.textContent = "Regional Data: Open-Meteo (ESP32 Standby)";
+                    modeNoteEl.textContent = "Regional Data: Open-Meteo";
                     modeNoteEl.className = "text-[10px] font-mono text-white/55 bg-white/5 border border-white/10 px-2.5 py-1 rounded-full";
                 }
             }
@@ -1810,10 +1898,10 @@
                 if (!el) return;
                 if (fromEsp) {
                     el.innerHTML = meteoText !== null
-                        ? `<span class="text-emerald-300 font-semibold">Hardware</span> · <span class="text-white/45">Open-Meteo: ${meteoText}</span>`
-                        : `<span class="text-emerald-300 font-semibold">ESP32 Campus Hardware</span>`;
+                        ? `<span class="text-emerald-300 font-semibold">Local ESP32</span> · <span class="text-white/50">Open-Meteo: ${meteoText}</span>`
+                        : `<span class="text-emerald-300 font-semibold">Local ESP32 Data</span>`;
                 } else {
-                    el.textContent = "Open-source: Open-Meteo";
+                    el.textContent = "Data: Open-Meteo (No local ESP)";
                 }
             };
             setCardSourceNote('src-note-temp', tRes.fromEsp, meteo.temperature !== null ? formatTemp(meteo.temperature, 1) : null);
@@ -1865,11 +1953,18 @@
                     : "flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-sky-200 transition-colors cursor-pointer";
             }
 
-            // Rain Gauge pill (shown when ESP pushes rain_gauge or rain > 0)
+            // Rain Gauge & Water Amount pill (shown when ESP pushes rain gauge OR whenever it rains)
             const rainPill = document.getElementById('rain-pill-btn');
-            if (espOnline && espSensor.rainGauge !== null) {
+            const isRainingNow = isEspRaining || (meteo.precipMm !== null && meteo.precipMm > 0) || meteo.wmoCode >= 51;
+            if ((espOnline && espSensor.rainGauge !== null) || isRainingNow) {
                 rainPill.classList.remove('hidden');
-                document.getElementById('rain-gauge-display').textContent = Number(espSensor.rainGauge).toFixed(1);
+                const waterMm = (espOnline && espSensor.rainGauge !== null)
+                    ? Number(espSensor.rainGauge).toFixed(1)
+                    : (meteo.precipMm !== null ? Number(meteo.precipMm).toFixed(1) : "0.0");
+                document.getElementById('rain-gauge-display').textContent = waterMm;
+                rainPill.className = (espOnline && espSensor.rainGauge !== null)
+                    ? "flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/25 hover:bg-teal-500/35 border border-teal-400/55 text-[11px] font-bold text-teal-100 transition-colors cursor-pointer shadow-sm shadow-teal-500/25"
+                    : "flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-medium text-teal-200 transition-colors cursor-pointer";
             } else {
                 rainPill.classList.add('hidden');
             }
