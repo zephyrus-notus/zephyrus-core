@@ -37,10 +37,6 @@
         ".read": true,
         ".write": "auth != null"
       },
-      "important_alert": {
-        ".read": true,
-        ".write": false
-      },
       "news_headlines": {
         ".read": true,
         ".write": false

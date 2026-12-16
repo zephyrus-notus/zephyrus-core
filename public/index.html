@@ -1765,6 +1765,16 @@
             };
         }
 
+        function toBoolFlag(v) {
+            if (typeof v === "boolean") return v;
+            if (typeof v === "number") return v > 0;
+            if (typeof v === "string") {
+                const s = v.trim().toLowerCase();
+                return ["true", "1", "detected", "storm", "active", "yes", "wet", "rain"].includes(s);
+            }
+            return false;
+        }
+
         function resolveVerifiedMetric(key, espVal, refVal) {
             if (!espOnline || espVal === null || espVal === undefined) return { val: refVal, fromEsp: false };
             const check = checkSensorTolerance(key, espVal, refVal);
@@ -1787,7 +1797,7 @@
             const activePressure = pRes.val;
             const activeAqi = aqiRes.val;
             const lightning = parseLightningStatus();
-            const isEspRaining = espOnline && (Boolean(espSensor.rainDetected) || (espSensor.rainGauge !== null && espSensor.rainGauge > 0));
+            const isEspRaining = espOnline && (toBoolFlag(espSensor.rainDetected) || (espSensor.rainGauge !== null && espSensor.rainGauge > 0));
 
             applyCardHardwareHighlight('src-temp', 'card-temp', 'temp-display', tRes.fromEsp);
             applyCardHardwareHighlight('src-hum', 'card-hum', 'hum-display', hRes.fromEsp);
@@ -1795,7 +1805,7 @@
             applyCardHardwareHighlight('src-aqi', 'card-aqi', 'aqi-display', aqiRes.fromEsp);
 
             const liveHardwareCount = [tRes.fromEsp, hRes.fromEsp, uvRes.fromEsp, pRes.fromEsp, aqiRes.fromEsp].filter(Boolean).length;
-            const hasLocalHardware = espOnline && (liveHardwareCount > 0 || espSensor.rainGauge !== null || espSensor.rainDetected !== null || espSensor.thunderstorm !== null);
+            const hasLocalHardware = espOnline && (liveHardwareCount > 0 || espSensor.rainGauge !== null || toBoolFlag(espSensor.rainDetected) || lightning.detected);
             const stationEl = document.getElementById('local-station-section');
             const summaryEl = document.getElementById('intel-warning');
             const espBannerEl = document.getElementById('esp-live-banner');

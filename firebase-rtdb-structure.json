@@ -4,15 +4,25 @@
     "last_seen": 1785313194000
   },
   "parameters": {
-    "temperature": 29.7,
-    "humidity": 74.6,
-    "uv": null,
-    "air_quality": null,
-    "pressure": null,
-    "rain_gauge": null,
-    "rain_sensor": null,
-    "thunderstorm": null,
-    "lightning_distance": null
+    "temperature": "--",
+    "humidity": "--",
+    "uv": "--",
+    "air_quality": "--",
+    "pressure": "--",
+    "rain_gauge": "--",
+    "rain_sensor": false,
+    "thunderstorm": false,
+    "lightning_distance": "--",
+    "timestamp": 0,
+    "sensor_names": {
+      "temperature": "DHT22 / BME280",
+      "humidity": "DHT22 / SHT31",
+      "uv": "VEML6075 / GUVA-S12SD",
+      "aqi": "PMS5003 / MQ-135",
+      "pressure": "BMP280 / BME280",
+      "rain_gauge": "Tipping Bucket + YL-83",
+      "lightning": "AS3935 RF Detector"
+    }
   },
   "weather_data_logs": {
     "records": {
@@ -21,12 +31,12 @@
         "logged_at": 1785313200000,
         "esp_temp": 29.7,
         "esp_hum": 74.6,
-        "esp_uv": null,
-        "esp_aqi": null,
-        "esp_pressure": null,
-        "esp_rain_gauge": null,
-        "esp_rain_detected": null,
-        "esp_thunderstorm": null,
+        "esp_uv": "--",
+        "esp_aqi": "--",
+        "esp_pressure": "--",
+        "esp_rain_gauge": "--",
+        "esp_rain_detected": false,
+        "esp_thunderstorm": false,
         "meteo_temp": 29.4,
         "meteo_hum": 76,
         "meteo_precip_mm": 0,
@@ -48,7 +58,7 @@
     "rain_holiday_pending": {
       "headline": "",
       "link": "",
-      "status": "Pending Verification",
+      "status": "Clear",
       "detectedAt": 0
     },
     "news_headlines": {
@@ -69,6 +79,8 @@
       "temperature": 29.7,
       "weather_code": 3,
       "timestamp": 1785313194000,
+      "last30MinCheckTime": 0,
+      "lastMorningPredictionDate": "",
       "lastLoggedEspTime": 0,
       "lastRainAlertTime": 0,
       "lastHeatAlertTime": 0,

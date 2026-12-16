@@ -72,6 +72,32 @@ async function rtdbPut(nodePath, value, token) {
     return res.json();
 }
 
+async function rtdbPatch(nodePath, patchObj, token) {
+    const res = await fetch(`${DATABASE_URL}/${nodePath}.json?access_token=${encodeURIComponent(token)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patchObj)
+    });
+    if (!res.ok) throw new Error(`PATCH ${nodePath} failed: ${res.status}`);
+    return res.json();
+}
+
+function buildMissingFields(existing, defaults) {
+    const patch = {};
+    const cur = existing && typeof existing === 'object' ? existing : {};
+    for (const [key, defVal] of Object.entries(defaults)) {
+        if (cur[key] === undefined) {
+            patch[key] = defVal;
+        } else if (defVal && typeof defVal === 'object' && !Array.isArray(defVal) && typeof cur[key] === 'object' && !Array.isArray(cur[key])) {
+            const nested = buildMissingFields(cur[key], defVal);
+            for (const [nk, nv] of Object.entries(nested)) {
+                patch[`${key}/${nk}`] = nv;
+            }
+        }
+    }
+    return patch;
+}
+
 async function run() {
     const credPath = findServiceAccountPath();
     if (!credPath) {
@@ -85,7 +111,9 @@ async function run() {
     const token = await getAccessToken(serviceAccount);
     console.log('Authenticated with Firebase RTDB:', DATABASE_URL);
 
-    const [rootLogs, legacyLogs, lastTel, cleanLogs, keralaWeather, sysMonitor] = await Promise.all([
+    const [adminAccess, params, rootLogs, legacyLogs, lastTel, cleanLogs, keralaWeather, sysMonitor] = await Promise.all([
+        rtdbGet('admin_acess', token),
+        rtdbGet('parameters', token),
         rtdbGet('log_monit', token),
         rtdbGet('admin_acess/log_monit', token),
         rtdbGet('last_telemetry', token),
@@ -93,6 +121,48 @@ async function run() {
         rtdbGet('kerala_weather', token),
         rtdbGet('system_monitor', token)
     ]);
+
+    // 0. Ensure all ESP32 sensor variable keys exist in admin_acess & parameters (non-destructive)
+    const adminDefaults = {
+        is_online: false,
+        last_seen: 0
+    };
+    const adminPatch = buildMissingFields(adminAccess, adminDefaults);
+    if (Object.keys(adminPatch).length > 0) {
+        await rtdbPatch('admin_acess', adminPatch, token);
+        console.log('Added missing admin_acess keys:', Object.keys(adminPatch).join(', '));
+    } else {
+        console.log('admin_acess already has all keys.');
+    }
+
+    const paramDefaults = {
+        temperature: '--',
+        humidity: '--',
+        uv: '--',
+        air_quality: '--',
+        pressure: '--',
+        rain_gauge: '--',
+        rain_sensor: false,
+        thunderstorm: false,
+        lightning_distance: '--',
+        timestamp: 0,
+        sensor_names: {
+            temperature: 'DHT22 / BME280',
+            humidity: 'DHT22 / SHT31',
+            uv: 'VEML6075 / GUVA-S12SD',
+            aqi: 'PMS5003 / MQ-135',
+            pressure: 'BMP280 / BME280',
+            rain_gauge: 'Tipping Bucket + YL-83',
+            lightning: 'AS3935 RF Detector'
+        }
+    };
+    const paramPatch = buildMissingFields(params, paramDefaults);
+    if (Object.keys(paramPatch).length > 0) {
+        await rtdbPatch('parameters', paramPatch, token);
+        console.log('Added missing parameters keys:', Object.keys(paramPatch).join(', '));
+    } else {
+        console.log('parameters already has all sensor variable keys.');
+    }
 
     // 1. Non-destructive migration of existing logs into weather_data_logs/records
     if (!cleanLogs) {
@@ -111,64 +181,72 @@ async function run() {
         console.log('weather_data_logs/records already exists — preserved.');
     }
 
-    // 2. Initialize kerala_weather subfolders
-    if (!keralaWeather) {
-        await rtdbPut('kerala_weather', {
-            district_collector_alerts: {
-                ernakulam: {
-                    level: 'green',
-                    message: 'No special warning active.',
-                    updatedAt: Date.now(),
-                    updatedBy: 'init-script'
-                }
-            },
-            rain_holiday_pending: {
-                headline: '',
-                link: '',
-                status: 'Clear',
-                detectedAt: 0
-            },
-            news_headlines: {
-                updatedAt: 0,
-                articles: []
-            },
-            severe_event_archive: {}
-        }, token);
-        console.log('Created kerala_weather subfolders.');
-    } else {
-        console.log('kerala_weather already exists — preserved.');
-    }
-
-    // 3. Initialize system_monitor subfolders
-    if (!sysMonitor) {
-        const prev = lastTel && typeof lastTel === 'object' ? lastTel : {};
-        await rtdbPut('system_monitor', {
-            sensor_health: {
-                espOnline: false,
-                status: 'healthy',
-                anomalies: [],
-                checkedAt: Date.now()
-            },
-            alert_cooldowns: {
-                is_severe: prev.is_severe ?? false,
-                temperature: prev.temperature ?? null,
-                weather_code: prev.weather_code ?? 0,
-                timestamp: prev.timestamp ?? Date.now(),
-                lastLoggedEspTime: prev.lastLoggedEspTime ?? 0,
-                lastRainAlertTime: prev.lastRainAlertTime ?? 0,
-                lastHeatAlertTime: prev.lastHeatAlertTime ?? 0,
-                lastWindAlertTime: prev.lastWindAlertTime ?? 0,
-                lastGreetingTime: prev.lastGreetingTime ?? 0,
-                lastMalfunctionEmailTime: prev.lastMalfunctionEmailTime ?? 0,
-                lastGovAlertId: prev.lastGovAlertId ?? ''
+    // 2. Ensure kerala_weather subfolders exist
+    const keralaDefaults = {
+        district_collector_alerts: {
+            ernakulam: {
+                level: 'green',
+                message: 'No special warning active.',
+                updatedAt: Date.now(),
+                updatedBy: 'init-script'
             }
-        }, token);
-        console.log('Created system_monitor subfolders.');
+        },
+        rain_holiday_pending: {
+            headline: '',
+            link: '',
+            status: 'Clear',
+            detectedAt: 0
+        },
+        news_headlines: {
+            updatedAt: 0,
+            articles: []
+        },
+        severe_event_archive: {
+            _init: { note: 'Red & Orange district events archive here' }
+        }
+    };
+    const keralaPatch = buildMissingFields(keralaWeather, keralaDefaults);
+    if (Object.keys(keralaPatch).length > 0) {
+        await rtdbPatch('kerala_weather', keralaPatch, token);
+        console.log('Added missing kerala_weather keys:', Object.keys(keralaPatch).join(', '));
     } else {
-        console.log('system_monitor already exists — preserved.');
+        console.log('kerala_weather already has all keys.');
     }
 
-    console.log('Complete! Existing admin_acess, parameters, and tokens were preserved.');
+    // 3. Ensure system_monitor subfolders & alert_cooldowns keys exist
+    const prev = lastTel && typeof lastTel === 'object' ? lastTel : {};
+    const sysDefaults = {
+        sensor_health: {
+            espOnline: false,
+            status: 'healthy',
+            anomalies: [],
+            checkedAt: Date.now()
+        },
+        alert_cooldowns: {
+            is_severe: prev.is_severe ?? false,
+            temperature: prev.temperature ?? null,
+            weather_code: prev.weather_code ?? 0,
+            timestamp: prev.timestamp ?? Date.now(),
+            last30MinCheckTime: 0,
+            lastMorningPredictionDate: '',
+            lastLoggedEspTime: prev.lastLoggedEspTime ?? 0,
+            lastRainAlertTime: prev.lastRainAlertTime ?? 0,
+            lastHeatAlertTime: prev.lastHeatAlertTime ?? 0,
+            lastWindAlertTime: prev.lastWindAlertTime ?? 0,
+            lastGreetingTime: prev.lastGreetingTime ?? 0,
+            lastMalfunctionEmailTime: prev.lastMalfunctionEmailTime ?? 0,
+            lastGovAlertId: prev.lastGovAlertId ?? ''
+        }
+    };
+    const sysPatch = buildMissingFields(sysMonitor, sysDefaults);
+    if (Object.keys(sysPatch).length > 0) {
+        await rtdbPatch('system_monitor', sysPatch, token);
+        console.log('Added missing system_monitor keys:', Object.keys(sysPatch).join(', '));
+    } else {
+        console.log('system_monitor already has all keys.');
+    }
+
+    console.log('Complete! All required Firebase RTDB variable keys are present (existing telemetry & tokens preserved).');
 }
 
 run().catch((err) => {

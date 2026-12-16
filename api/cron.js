@@ -135,6 +135,22 @@ function getCategoryFallback(category, collectorMessage = null, morningStats = n
     return pick(ALERT_TEMPLATES[category] || ALERT_TEMPLATES.pleasant);
 }
 
+function toFiniteNum(v) {
+    if (v === null || v === undefined || v === "" || typeof v === "boolean") return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+}
+
+function toBoolFlag(v) {
+    if (typeof v === "boolean") return v;
+    if (typeof v === "number") return v > 0;
+    if (typeof v === "string") {
+        const s = v.trim().toLowerCase();
+        return ["true", "1", "detected", "storm", "active", "yes", "wet", "rain"].includes(s);
+    }
+    return false;
+}
+
 function crossCheckSensors(espValues, meteoValues) {
     const anomalies = [];
     const verified = {};
@@ -461,19 +477,19 @@ export default async function handler(req, res) {
                 aqi: meteoAqi
             };
 
-            let rawEspPress = p.pressure ?? p.atmospheric_pressure ?? p.press ?? null;
-            if (rawEspPress !== null && Number(rawEspPress) > 2000) rawEspPress = Number(rawEspPress) / 100;
+            let rawEspPress = toFiniteNum(p.pressure ?? p.atmospheric_pressure ?? p.press);
+            if (rawEspPress !== null && rawEspPress > 2000) rawEspPress = rawEspPress / 100;
 
-            const espRainGauge = p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm ?? null;
-            const espRainSensor = p.rain_sensor ?? p.is_raining ?? p.rain_detected ?? null;
-            const espThunderstorm = p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector ?? null;
+            const espRainGauge = toFiniteNum(p.rain_gauge ?? p.rain_water_gauge ?? p.rainfall ?? p.rain_mm);
+            const espRainSensor = toBoolFlag(p.rain_sensor ?? p.is_raining ?? p.rain_detected);
+            const espThunderstorm = toBoolFlag(p.thunderstorm ?? p.thunderstorm_alert ?? p.lightning ?? p.lightning_detector);
 
             const espValues = espOnline ? {
-                temperature: p.temperature ?? p.temp ?? null,
-                humidity: p.humidity ?? p.hum ?? null,
-                uv: p.uv ?? p.uv_index ?? p.uvi ?? null,
+                temperature: toFiniteNum(p.temperature ?? p.temp),
+                humidity: toFiniteNum(p.humidity ?? p.hum),
+                uv: toFiniteNum(p.uv ?? p.uv_index ?? p.uvi),
                 pressure: rawEspPress,
-                aqi: p.air_quality ?? p.aqi ?? p.us_aqi ?? null
+                aqi: toFiniteNum(p.air_quality ?? p.aqi ?? p.us_aqi)
             } : { temperature: null, humidity: null, uv: null, pressure: null, aqi: null };
 
             const { anomalies, verified } = crossCheckSensors(espValues, meteoValues);
