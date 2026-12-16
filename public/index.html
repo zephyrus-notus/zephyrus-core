@@ -312,8 +312,13 @@
                 </div>
 
                 <div id="pm-how-wrap" class="bg-white/5 rounded-xl p-3.5 border border-white/10">
-                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-1">How This Sensor Works</p>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-300 mb-1" id="pm-how-label">Sensor Type &amp; How It Works</p>
                     <p class="text-white/85" id="pm-how">--</p>
+                </div>
+
+                <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-teal-300 mb-1">Sensor Specifications &amp; Architecture</p>
+                    <p class="text-white/85 font-mono text-[11px]" id="pm-specs">--</p>
                 </div>
 
                 <div class="bg-white/5 rounded-xl p-3.5 border border-white/10">
@@ -526,16 +531,18 @@
                             </p>
                         </div>
 
-                        <!-- EYE-CATCHING LIVE ESP32 HARDWARE STRIP + VISIBLE LOCAL VS OPEN-METEO COMPARISON -->
+                        <!-- EYE-CATCHING LIVE ESP32 HARDWARE STRIP + SEPARATE HARDWARE VALUES + COMPARISON -->
                         <div id="esp-live-banner" class="hidden space-y-2.5">
-                            <div class="rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <div class="rounded-xl bg-emerald-500/20 border border-emerald-400/50 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] shadow-md shadow-emerald-500/10">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                                    <span class="font-black tracking-wider uppercase text-emerald-300">LOCAL DATA ACTIVE · ESP32 HARDWARE</span>
-                                    <span class="text-white/65 hidden sm:inline">· Live comparison with Open-Meteo open-source feed</span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span class="font-black tracking-wider uppercase text-emerald-200">LOCAL NIRMALA DATA · LIVE ESP32 HARDWARE PUSH</span>
                                 </div>
-                                <span class="text-[10px] font-mono text-white/65" id="esp-sensor-count-chip">Comparable readings below</span>
+                                <span class="text-[10px] font-mono font-bold text-emerald-200" id="esp-sensor-count-chip">Campus Sensors Active</span>
                             </div>
+
+                            <!-- SEPARATE IMPORTANT ESP32 HARDWARE READINGS ROW -->
+                            <div id="esp-separate-values" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
 
                             <!-- VISIBLE SIDE-BY-SIDE COMPARISON BAR (LOCAL ESP32 vs OPEN-METEO) -->
                             <div id="live-comparison-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11px]">
@@ -1041,9 +1048,10 @@
             temperature: {
                 icon: "🌡️",
                 title: "Ambient Temperature",
-                defaultSensorName: "ESP32 Digital Thermal Sensor (DHT22 / BME280)",
-                howItWorks: "A precision thermistor / bandgap sensing element changes voltage proportionally with air temperature, sampled digitally by the ESP32 microcontroller.",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Meteorological temperature data taken from Open-Meteo).",
+                defaultSensorName: "DHT22 / BME280 Digital Thermal Sensor",
+                howItWorks: "A calibrated NTC thermistor / silicon bandgap element changes electrical voltage with air temperature; the ESP32 reads the linearized 16-bit digital signal over Single-Wire / I²C inside a shaded radiation shield.",
+                openSourceOrigin: "Regional temperature dataset taken from Open-Meteo (Nirmala Weather Station backup for ESP32 DHT22/BME280).",
+                hardwareSpecs: "Sensors: DHT22 (AM2302) / BME280 · Interface: 1-Wire / I²C · Range: -40°C to +80°C · Accuracy: ±0.3–0.5°C · Sampling: 0.5 Hz",
                 meaning: "Measures the kinetic thermal energy of ambient campus air in °C (or °F).",
                 valueBands: "18–26°C Pleasant · 27–31°C Warm · 32–34.4°C Hot · ≥34.5°C Scorching Heat",
                 thresholdLimit: "Alert Threshold: ≥ 34.5°C (Hydration / Heat Advisory) · Cross-Check Tolerance: ±6.0°C (Valid range: -10°C to 65°C)",
@@ -1052,9 +1060,10 @@
             humidity: {
                 icon: "💧",
                 title: "Relative Humidity",
-                defaultSensorName: "ESP32 Capacitive Humidity Sensor (DHT22 / SHT31)",
-                howItWorks: "A moisture-absorbing dielectric polymer between capacitor plates shifts capacitance proportionally to surrounding water vapor.",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Atmospheric moisture data taken from Open-Meteo).",
+                defaultSensorName: "DHT22 / SHT31 Capacitive Hygrometer",
+                howItWorks: "A hygroscopic dielectric polymer sandwiched between two micro-electrodes absorbs or releases atmospheric water vapor, changing capacitance proportionally so the onboard ADC outputs exact % RH.",
+                openSourceOrigin: "Regional atmospheric moisture data taken from Open-Meteo (Nirmala Weather Station backup for ESP32 DHT22/SHT31).",
+                hardwareSpecs: "Sensors: DHT22 / SHT31 / BME280 · Interface: Digital / I²C · Range: 0–100% RH · Accuracy: ±2–3% RH · Dew-point paired",
                 meaning: "Percentage of water vapor currently held in the air compared to the maximum possible saturation at that temperature.",
                 valueBands: "30–60% Crisp · 61–80% Normal Kerala · 81–87% Muggy · ≥88% Saturated / Rain-ready",
                 thresholdLimit: "Alert Threshold: ≥ 88% High Humidity · Cross-Check Tolerance: ±25% (Valid range: 0% to 100%)",
@@ -1063,9 +1072,10 @@
             uv: {
                 icon: "☀️",
                 title: "UV Radiation Index",
-                defaultSensorName: "ESP32 UV Photodiode Sensor (VEML6075 / GUVA-S12SD)",
-                howItWorks: "An ultraviolet photodiode converts incoming UV-A and UV-B solar irradiance into calibrated photocurrent scaled to the WMO UV Index.",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Solar UV irradiance data taken from Open-Meteo).",
+                defaultSensorName: "VEML6075 / GUVA-S12SD UV Photodiode",
+                howItWorks: "An aluminum-gallium-nitride (AlGaN) UV photodiode generates photocurrent strictly across 280–400 nm UV-A/UV-B wavelengths; calibrated amplifiers convert µW/cm² intensity into standard WMO UV Index.",
+                openSourceOrigin: "Regional solar UV dataset taken from Open-Meteo (Nirmala Weather Station backup for VEML6075/GUVA-S12SD).",
+                hardwareSpecs: "Sensors: VEML6075 (I²C) / GUVA-S12SD (Analog ADC) · Band: 240–370 nm / UV-A & B · Scale: 0–16+ UVI · Peak midday tracking",
                 meaning: "Dimensionless international index measuring peak solar ultraviolet radiation intensity reaching ground level.",
                 valueBands: "0–2 Low · 3–5 Moderate · 6–7 High · 8–10 Very High · ≥11 Extreme",
                 thresholdLimit: "Alert Threshold: ≥ 7.0 High UV Advisory · Cross-Check Tolerance: ±5.0 UV (Valid range: 0 to 20)",
@@ -1074,9 +1084,10 @@
             aqi: {
                 icon: "🍃",
                 title: "Air Quality Index (AQI)",
-                defaultSensorName: "ESP32 Particulate & Gas Sensor (PMS5003 / MQ-135)",
-                howItWorks: "A laser light-scattering chamber counts airborne PM2.5/PM10 particles while the MOX gas element detects VOC/smoke resistance shifts.",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Air quality data taken from Open-Meteo Air Quality API).",
+                defaultSensorName: "PMS5003 Laser Particulate & MQ-135 Gas Sensor",
+                howItWorks: "A fan draws campus air across a 650 nm laser beam where a photodiode counts Mie-scattered light pulses from PM2.5/PM10 particles, paired with an SnO₂ heated chemo-resistive MQ-135 gas element.",
+                openSourceOrigin: "Regional air composition dataset taken from Open-Meteo Air Quality API (backup for ESP32 PMS5003/MQ-135).",
+                hardwareSpecs: "Sensors: Plantower PMS5003 (UART) + MQ-135 (ADC) · Particle Size: 0.3–10 µm · Gases: NH₃/Smoke/CO₂ eq · Scale: US-AQI 0–500",
                 meaning: "Standard US-AQI scale summarizing fine particulate matter (PM2.5/PM10), ozone, and trace pollutant load.",
                 valueBands: "0–50 Good · 51–100 Moderate · 101–150 Unhealthy for Sensitive Groups · >150 Unhealthy",
                 thresholdLimit: "Alert Threshold: > 100 AQI Advisory · Cross-Check Tolerance: ±75 AQI (Valid range: 0 to 500)",
@@ -1085,9 +1096,10 @@
             pressure: {
                 icon: "🧭",
                 title: "Atmospheric Pressure",
-                defaultSensorName: "ESP32 MEMS Barometric Sensor (BMP280 / BME280)",
-                howItWorks: "A microscopic silicon diaphragm deflects under air column weight, converted by piezo-resistive bridge elements into hectopascals (hPa).",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Barometric surface data taken from Open-Meteo).",
+                defaultSensorName: "BMP280 / BME280 MEMS Barometer",
+                howItWorks: "A microscopic vacuum-sealed silicon diaphragm flexes under atmospheric air column weight; a Wheatstone piezo-resistive bridge measures strain and applies temperature compensation to output hPa.",
+                openSourceOrigin: "Regional surface barometric dataset taken from Open-Meteo (Nirmala Weather Station backup for BMP280/BME280).",
+                hardwareSpecs: "Sensor: Bosch BMP280 / BME280 · Interface: I²C / SPI · Range: 300–1100 hPa · Resolution: 0.01 hPa · Absolute Accuracy: ±1 hPa",
                 meaning: "Weight of the atmospheric column pressing down on Nirmala Hills per unit area in hPa (millibars).",
                 valueBands: "≥1015 hPa High / Fair · 1008–1014 hPa Normal · 1001–1007 hPa Low / Unsettled · ≤1000 hPa Deep Trough / Storm",
                 thresholdLimit: "Storm Watch: Rapid drop or < 1005 hPa · Cross-Check Tolerance: ±18 hPa (Valid range: 850 to 1100 hPa)",
@@ -1096,9 +1108,10 @@
             rain_gauge: {
                 icon: "🌧️",
                 title: "Rain Water Gauge",
-                defaultSensorName: "ESP32 Tipping-Bucket Rain Gauge & Rain Sensor",
-                howItWorks: "Collected rainwater fills a calibrated seesaw bucket that triggers a magnetic reed pulse per millimeter, paired with a rain-drop plate.",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Precipitation estimate taken from Open-Meteo).",
+                defaultSensorName: "Tipping-Bucket Rain Gauge & YL-83 Rain Sensor",
+                howItWorks: "A calibrated funnel directs rainfall into a balanced seesaw bucket; every 0.2–0.3 mm fills one side, tipping past a magnet to trigger a GPIO interrupt pulse on ESP32, paired with a resistive rain-drop plate.",
+                openSourceOrigin: "Regional precipitation estimate taken from Open-Meteo (Nirmala Weather Station backup for campus tipping-bucket gauge).",
+                hardwareSpecs: "Hardware: Reed-Switch Tipping Bucket + YL-83 Plate · Resolution: ~0.25 mm/tip · Interface: GPIO Edge Interrupt · Units: mm depth",
                 meaning: "Accumulated liquid rainfall depth measured at the campus collector funnel in millimeters (mm).",
                 valueBands: "0 mm Dry · 0.1–2.4 mm/h Light Drizzle · 2.5–7.5 mm/h Moderate Rain · ≥5.0 mm Trigger Heavy Rain Alert",
                 thresholdLimit: "Alert Threshold: ≥ 5.0 mm Heavy Rain Mode · Tipping Resolution: ~0.2–0.3 mm per reed pulse",
@@ -1107,9 +1120,10 @@
             lightning: {
                 icon: "⚡",
                 title: "Thunderstorm & Lightning Alert",
-                defaultSensorName: "ESP32 RF Lightning Sensor (AS3935)",
-                howItWorks: "A 500 kHz tuned RF receiver detects electromagnetic sferics pulses from lightning discharges and estimates storm front distance.",
-                openSourceOrigin: "Nirmala Weather Station · Zephyrus UI (Convective storm code taken from Open-Meteo WMO 95–99).",
+                defaultSensorName: "AS3935 Franklin RF Lightning Detector",
+                howItWorks: "A tuned 500 kHz LC tank antenna receives characteristic electromagnetic sferics impulses radiated by cloud-to-ground lightning channels, filters man-made noise, and estimates distance in km.",
+                openSourceOrigin: "Regional storm cells taken from Open-Meteo WMO 95–99 (backup for campus AS3935 lightning receiver).",
+                hardwareSpecs: "Sensor: AMS AS3935 · Carrier Freq: 500 kHz · Detection Radius: 1–40 km (14 steps) · Interface: SPI / I²C + IRQ interrupt",
                 meaning: "Detects nearby electrical discharge bursts or WMO thunderstorm instability around Muvattupuzha.",
                 valueBands: "Clear (No discharge) · Distant Cell (>15 km) · Active Campus Storm (≤15 km or WMO ≥95)",
                 thresholdLimit: "Alert Threshold: Immediate Storm Alert on RF strike detection or WMO code ≥ 95 (Wind ≥ 28 km/h)",
@@ -1609,12 +1623,15 @@
                 compareGridEl.classList.add('hidden');
             }
 
+            howWrap.classList.remove('hidden');
+            document.getElementById('pm-how').textContent = meta.howItWorks;
+            document.getElementById('pm-specs').textContent = meta.hardwareSpecs || "--";
+
             if (isEsp) {
-                document.getElementById('pm-source-badge').textContent = `● Sensor: ${sensorName}`;
+                document.getElementById('pm-source-badge').textContent = `● Live Campus Sensor: ${sensorName}`;
                 document.getElementById('pm-source-badge').className = "text-xs text-emerald-300 font-semibold mt-0.5";
-                document.getElementById('pm-origin').textContent = `Live campus reading from Nirmala Weather Station via ${sensorName}${refRaw !== null ? ' (comparable with Open-Meteo regional data above)' : ''}.`;
-                howWrap.classList.remove('hidden');
-                document.getElementById('pm-how').textContent = meta.howItWorks;
+                document.getElementById('pm-origin').textContent = `Live reading measured at Nirmala Weather Station via ${sensorName}${refRaw !== null ? ' (side-by-side with Open-Meteo regional reference above)' : ''}.`;
+                document.getElementById('pm-how-label').textContent = `Active Sensor (${sensorName}) · How It Works`;
 
                 if (key !== "lightning" && key !== "rain_gauge") {
                     const check = checkSensorTolerance(key, espRaw, refRaw);
@@ -1627,10 +1644,10 @@
                     box.classList.add('hidden');
                 }
             } else {
-                document.getElementById('pm-source-badge').textContent = "Nirmala Weather Station · Open-Source Data";
+                document.getElementById('pm-source-badge').textContent = `Open-Meteo Feed · Campus Hardware: ${sensorName}`;
                 document.getElementById('pm-source-badge').className = "text-xs text-sky-300 font-semibold mt-0.5";
                 document.getElementById('pm-origin').textContent = meta.openSourceOrigin;
-                howWrap.classList.add('hidden');
+                document.getElementById('pm-how-label').textContent = `Zephyrus Station Sensor (${sensorName}) · How It Works`;
                 box.classList.add('hidden');
             }
 
@@ -1799,10 +1816,12 @@
 
             if (mainHeadEl && subHeadEl) {
                 if (hasLocalHardware) {
-                    mainHeadEl.textContent = "Local Data · Nirmala Weather Station";
-                    subHeadEl.textContent = "Campus IoT Sensor Telemetry (ESP32 Hardware + Open-Meteo Comparison)";
+                    mainHeadEl.textContent = "Local Nirmala Data";
+                    mainHeadEl.className = "text-sm sm:text-base font-black uppercase tracking-[0.2em] text-emerald-300 drop-shadow";
+                    subHeadEl.textContent = "Nirmala Weather Station · Live ESP32 Sensor Telemetry & Open-Meteo Reference";
                 } else {
                     mainHeadEl.textContent = "Nirmala Weather Station";
+                    mainHeadEl.className = "text-xs sm:text-sm font-black uppercase tracking-[0.18em] text-white";
                     subHeadEl.textContent = "Regional Meteorological Feed · Open-Meteo (ESP32 Standby)";
                 }
             }
@@ -1810,7 +1829,32 @@
             if (stationEl) stationEl.classList.toggle('esp-station-active', hasLocalHardware);
             if (espBannerEl) espBannerEl.classList.toggle('hidden', !hasLocalHardware);
             if (espCountEl && hasLocalHardware) {
-                espCountEl.textContent = `${liveHardwareCount} local sensor${liveHardwareCount === 1 ? '' : 's'} active`;
+                espCountEl.textContent = `${liveHardwareCount} local sensor${liveHardwareCount === 1 ? '' : 's'} pushing live`;
+            }
+
+            // Render separate high-importance ESP32 pushed value pills right under Local Nirmala Data
+            const espSepEl = document.getElementById('esp-separate-values');
+            if (espSepEl) {
+                if (hasLocalHardware) {
+                    const pushedCards = [];
+                    if (espSensor.temperature !== null) pushedCards.push({ k: 'temperature', icon: '🌡️', label: 'ESP32 Temp', val: formatTemp(espSensor.temperature, 1) });
+                    if (espSensor.humidity !== null) pushedCards.push({ k: 'humidity', icon: '💧', label: 'ESP32 Humidity', val: `${Math.round(espSensor.humidity)}%` });
+                    if (espSensor.uv !== null) pushedCards.push({ k: 'uv', icon: '☀️', label: 'ESP32 UV', val: espSensor.uv.toFixed(1) });
+                    if (espSensor.aqi !== null) pushedCards.push({ k: 'aqi', icon: '🍃', label: 'ESP32 AQI', val: `${Math.round(espSensor.aqi)}` });
+                    if (espSensor.pressure !== null) pushedCards.push({ k: 'pressure', icon: '🧭', label: 'ESP32 Pressure', val: `${Math.round(espSensor.pressure)} hPa` });
+                    if (espSensor.rainGauge !== null || espSensor.rainDetected !== null) {
+                        const rTxt = espSensor.rainGauge !== null ? `${Number(espSensor.rainGauge).toFixed(1)} mm` : (espSensor.rainDetected ? 'Wet' : 'Dry');
+                        pushedCards.push({ k: 'rain_gauge', icon: '🌧️', label: 'ESP32 Rain', val: rTxt });
+                    }
+                    espSepEl.innerHTML = pushedCards.map(item => `
+                        <button type="button" onclick="showParamDetail('${item.k}')"
+                            class="text-left rounded-xl bg-emerald-500/18 hover:bg-emerald-500/28 border border-emerald-400/50 px-3 py-2 transition-all cursor-pointer shadow-sm shadow-emerald-500/15">
+                            <p class="text-[9px] font-black uppercase tracking-wider text-emerald-300">${item.icon} ${item.label}</p>
+                            <p class="text-base sm:text-lg font-black text-white mt-0.5">${item.val}</p>
+                        </button>`).join('');
+                } else {
+                    espSepEl.innerHTML = "";
+                }
             }
 
             // Populate visible side-by-side comparison strip (Local vs Open-Meteo + Rain Gauge Water Amount)
