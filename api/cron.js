@@ -2,19 +2,31 @@ import admin from 'firebase-admin';
 import axios from 'axios';
 import { GoogleGenAI } from '@google/genai';
 
-if (!admin.apps.length) {
-    admin.initializeApp({
-        credential: admin.credential.cert({
-            projectId: process.env.FIREBASE_PROJECT_ID,
-            clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-            privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-        }),
-        databaseURL: process.env.FIREBASE_DATABASE_URL
-    });
-}
+let db = null;
+let messaging = null;
 
-const db = admin.database();
-const messaging = admin.messaging();
+function ensureFirebaseInit() {
+    if (!admin.apps.length) {
+        const missing = [];
+        if (!process.env.FIREBASE_PROJECT_ID) missing.push('FIREBASE_PROJECT_ID');
+        if (!process.env.FIREBASE_CLIENT_EMAIL) missing.push('FIREBASE_CLIENT_EMAIL');
+        if (!process.env.FIREBASE_PRIVATE_KEY) missing.push('FIREBASE_PRIVATE_KEY');
+        if (!process.env.FIREBASE_DATABASE_URL) missing.push('FIREBASE_DATABASE_URL');
+        if (missing.length) {
+            throw new Error(`Missing Vercel environment variables: ${missing.join(', ')}`);
+        }
+        admin.initializeApp({
+            credential: admin.credential.cert({
+                projectId: process.env.FIREBASE_PROJECT_ID,
+                clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+                privateKey: process.env.FIREBASE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+            }),
+            databaseURL: process.env.FIREBASE_DATABASE_URL
+        });
+    }
+    if (!db) db = admin.database();
+    if (!messaging) messaging = admin.messaging();
+}
 
 const ai = process.env.GEMINI_API_KEY
     ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
@@ -375,9 +387,18 @@ async function sendBatchedNotifications(tokens, title, body) {
 }
 
 export default async function handler(req, res) {
+    if (!process.env.CRON_SECRET) {
+        return res.status(500).json({ error: 'CRON_SECRET is not configured in Vercel Environment Variables' });
+    }
     const authHeader = req.headers['authorization'];
     if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
         return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    try {
+        ensureFirebaseInit();
+    } catch (initErr) {
+        return res.status(500).json({ error: initErr.message });
     }
 
     const nowMs = Date.now();

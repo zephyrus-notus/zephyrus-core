@@ -1,0 +1,14 @@
+public/
+scripts/
+.github/
+.firebase/
+serviceaccountkey.json
+serviceAccountKey.json
+*firebase-adminsdk*.json
+.env
+.env*
+firebase.json
+.firebaserc
+database.rules.json
+firebase-rtdb-structure.json
+FIREBASE_DEPLOY.md

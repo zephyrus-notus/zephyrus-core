@@ -12,5 +12,5 @@ jobs:
     steps:
       - name: Ping Zephyrus Vercel Backend
         run: |
-          curl -fsS -X GET "${{ secrets.ZEPHYRUS_CRON_URL }}" \
+          curl -fsS -X GET "${{ secrets.ZEPHYRUS_CRON_URL || 'https://zephyrus-core-89w3of30n-zephyrus-notus-projects.vercel.app/api/cron' }}" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
