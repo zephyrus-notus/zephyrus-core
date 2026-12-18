@@ -1,5 +1,6 @@
 public/
 scripts/
+firmware/
 .github/
 .firebase/
 serviceaccountkey.json

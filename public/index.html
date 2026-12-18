@@ -975,7 +975,7 @@
         const MAX_SUBSCRIBERS = 1000;
 
         async function rtdbRestGet(nodePath, queryStr = "") {
-            const res = await fetch(`${RTDB_BASE}/${nodePath}.json${queryStr}`);
+            const res = await fetch(`${RTDB_BASE}/${nodePath}.json${queryStr}`, { cache: 'no-store' });
             if (!res.ok) return null;
             return res.json();
         }
@@ -1713,7 +1713,7 @@
         // --- PURE GREEN / RED ESP LIGHT (NO TEXT) ---
         function evaluateEspOnline() {
             const freshTime = espLastSeenMs > 0 && (Date.now() - espLastSeenMs) <= ESP_TIMEOUT_MS;
-            espOnline = !isCustomCity && freshTime && (espIsOnlineFlag !== false);
+            espOnline = !isCustomCity && freshTime;
             const light = document.getElementById('esp-light');
             if (espOnline) {
                 light.className = "esp-light esp-light-green";
@@ -1777,8 +1777,10 @@
 
         function resolveVerifiedMetric(key, espVal, refVal) {
             if (!espOnline || espVal === null || espVal === undefined) return { val: refVal, fromEsp: false };
-            const check = checkSensorTolerance(key, espVal, refVal);
-            if (check.anomaly && refVal !== null && refVal !== undefined) return { val: refVal, fromEsp: false };
+            const rule = COMPATIBLE_TOLERANCE[key];
+            if (rule && (espVal < rule.minValid || espVal > rule.maxValid)) {
+                return { val: refVal, fromEsp: false };
+            }
             return { val: espVal, fromEsp: true };
         }
 
@@ -2801,11 +2803,11 @@
                     espSensor.pressure = rawPress;
 
                     const paramTs = toFiniteNum(p.timestamp);
-                    if (paramTs && paramTs > espLastSeenMs) espLastSeenMs = paramTs;
+                    const ts = Number(lastSeenVal) || 0;
+                    espLastSeenMs = Math.max(paramTs || 0, ts);
+                } else {
+                    espLastSeenMs = Number(lastSeenVal) || 0;
                 }
-
-                const ts = Number(lastSeenVal) || 0;
-                if (ts > 0) espLastSeenMs = ts;
                 espIsOnlineFlag = typeof isOnlineVal === "boolean" ? isOnlineVal : null;
 
                 keralaGovAlerts = alertsVal && typeof alertsVal === 'object' ? alertsVal : {};

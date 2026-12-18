@@ -179,7 +179,8 @@ function crossCheckSensors(espValues, meteoValues) {
                 unit: rule.unit,
                 reason: outOfBounds ? "Out of valid sensor range" : `Differs by ${diff.toFixed(1)}${rule.unit} (exceeds ±${rule.maxDiff}${rule.unit})`
             });
-            verified[key] = refVal !== null && refVal !== undefined ? refVal : numEsp;
+            // Keep physically valid ESP32 readings; only fall back if out of valid hardware bounds
+            verified[key] = outOfBounds ? (refVal !== null && refVal !== undefined ? refVal : numEsp) : numEsp;
         } else {
             verified[key] = numEsp;
         }
@@ -462,7 +463,7 @@ export default async function handler(req, res) {
             const meteoAqi = aqiRes.data?.current?.us_aqi ?? null;
             const p = paramSnap.exists() ? paramSnap.val() : {};
             const adminData = adminAccessSnap.exists() ? adminAccessSnap.val() : {};
-            const lastSeen = Number(adminData.last_seen) || Number(p.timestamp) || 0;
+            const lastSeen = Math.max(Number(adminData.last_seen) || 0, toFiniteNum(p.timestamp) || 0);
             const espOnline = lastSeen > 0 && (nowMs - lastSeen) <= ESP_TIMEOUT_MS;
 
             if (adminData.is_online !== espOnline) {
