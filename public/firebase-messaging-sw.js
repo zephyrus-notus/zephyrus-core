@@ -22,9 +22,12 @@ messaging.onBackgroundMessage(async (payload) => {
     existing.forEach((n) => n.close());
   } catch {}
 
-  const notificationTitle = payload.notification?.title || "Zephyrus Weather 🌤️";
+  const rawTitle = payload.notification?.title || "Zephyrus Weather 🌤️";
+  const rawBody = payload.notification?.body || "New campus weather update.";
+  const hasNirmalite = `${rawTitle} ${rawBody}`.toLowerCase().includes("nirmalite");
+  const notificationTitle = rawTitle;
   const notificationOptions = {
-    body: payload.notification?.body || "New campus weather update.",
+    body: hasNirmalite ? rawBody : `Hey Nirmalite — ${rawBody}`,
     icon: "/zephyrus-logo.png",
     badge: "/logo.webp",
     tag: "weather-update",

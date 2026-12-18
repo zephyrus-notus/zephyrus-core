@@ -262,9 +262,9 @@
     <div id="notif-modal-overlay" class="modal-overlay">
         <div class="glass modal-in max-w-md w-[90%] p-7 sm:p-8 text-center border border-white/20">
             <div class="text-4xl mb-3">🌤️</div>
-            <h3 class="text-lg font-bold tracking-wide text-white mb-2">Stay Informed with Zephyrus</h3>
+            <h3 class="text-lg font-bold tracking-wide text-white mb-2">Hey Nirmalite! Stay Informed</h3>
             <p class="text-xs sm:text-sm text-white/75 mb-6 leading-relaxed">
-                Receive thoughtful daily weather outlooks and timely alerts for rain, heat, storms, and Kerala district advisories around campus.
+                Receive thoughtful daily weather outlooks and timely Nirmalite campus alerts for rain, heat, storms, and Kerala district advisories.
             </p>
             <div class="flex gap-3 justify-center flex-wrap">
                 <button onclick="enableNotifications()" class="bg-emerald-500 hover:bg-emerald-400 text-black px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer">Allow Notifications</button>
@@ -495,7 +495,7 @@
                             <div class="text-4xl sm:text-5xl drop-shadow-xl shrink-0" id="warning-emoji">🌤️</div>
                             <div>
                                 <p class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1" id="hero-subtitle">Nirmala Hills, Muvattupuzha · Weather Overview</p>
-                                <p class="text-sm sm:text-lg font-medium text-white/95 leading-snug" id="warning-msg">Checking sky conditions...</p>
+                                <p class="text-sm sm:text-lg font-medium text-white/95 leading-snug" id="warning-msg">Hey Nirmalite — Checking campus sky conditions...</p>
                             </div>
                         </div>
                         <div class="flex flex-col items-center sm:items-end gap-2 shrink-0">
@@ -1011,7 +1011,8 @@
                         }
                     } catch {}
                     const d = payload.notification || {};
-                    showToast(`${d.title || 'Zephyrus'}: ${d.body || ''}`, "success", true);
+                    const rawNotice = `${d.title || 'Zephyrus'}: ${d.body || ''}`;
+                    showToast(rawNotice.toLowerCase().includes('nirmalite') ? rawNotice : `Hey Nirmalite — ${rawNotice}`, "success", true);
                 });
                 return true;
             } catch { return false; }
@@ -1175,44 +1176,44 @@
 
         const ALERT_SAMPLES = {
             morning: [
-                "☕ Good Morning, Kerala! — Sky’s behaving—for now. Enjoy your morning chaya before it picks a mood! 🌤️",
-                "⚡ Rise & Shine — 100% chance of coffee, slight chance of an afternoon plot twist. ☕🌦️",
-                "🌿 Fresh Start — Grab some fresh air before the sun turns up the heat! ☀️",
-                "🌤️ Morning Check-In — Calm skies, gentle breeze. Smooth day ahead! ✨"
+                "☕ Good Morning, Nirmalite! — Sky’s behaving—for now. Enjoy your morning chaya before campus weather picks a mood! 🌤️",
+                "⚡ Rise & Shine, Nirmalite! — 100% chance of coffee, slight chance of an afternoon plot twist. ☕🌦️",
+                "🌿 Fresh Start, Nirmalite — Grab some fresh hill air before the sun turns up the heat! ☀️",
+                "🌤️ Morning Check-In, Nirmalite — Calm skies, gentle breeze over campus. Smooth day ahead! ✨"
             ],
             pleasant: [
-                "🧺 Picnic Weather Unlocked — Cool breeze, soft sun, zero drama. Step outdoors! 🌿",
-                "✨ Rare Kerala Weather — Neither roasting nor flooding. Enjoy it while it lasts! 😎",
-                "😎 Main-Character Weather — Clear skies, comfy temps. Leave the umbrella home! ☀️",
-                "🌇 Golden Hour Ready — Crisp air, clear horizons. Prime evening hangout weather! ✨"
+                "🧺 Picnic Weather Unlocked, Nirmalite — Cool breeze, soft sun, zero drama. Step outdoors! 🌿",
+                "✨ Rare Kerala Weather, Nirmalites — Neither roasting nor flooding. Enjoy it while it lasts! 😎",
+                "😎 Main-Character Weather, Nirmalite — Clear skies, comfy temps. Leave the umbrella home! ☀️",
+                "🌇 Golden Hour Ready, Nirmalites — Crisp air, clear horizons. Prime evening hangout weather! ✨"
             ],
             scorching: [
-                "🔥 Sun Is Taking It Personally — Scorching out! Carry water, find shade & stay cool. 💧",
-                "💧 Hydration Check! — Too hot to function without water. Take a sip right now! 🥤",
-                "🕶️ High UV Alert — Shades, sunscreen & water bottle. Dodge that afternoon sun! ☀️",
-                "🥵 Humidity Level: Sauna — Even shade feels warm. Wear light & keep sipping water! 💦"
+                "🔥 Sun Is Taking It Personally, Nirmalite — Scorching out! Carry water, find shade & stay cool. 💧",
+                "💧 Hydration Check, Nirmalite! — Too hot to function without water. Take a sip right now! 🥤",
+                "🕶️ High UV Alert, Nirmalites — Shades, sunscreen & water bottle. Dodge that afternoon sun! ☀️",
+                "🥵 Humidity Level: Sauna, Nirmalite — Even shade feels warm. Wear light & keep sipping water! 💦"
             ],
             lightRain: [
-                "🌦️ Classic Kerala Plot Twist — Sunny now, drizzle in 20 mins. Toss an umbrella in your bag! ☂️",
-                "☂️ Umbrella Check — Sneaky light showers ahead. Save your outfit, carry one! 💧",
-                "☁️ Don't Trust the Sky — Clouds are scheming. Grab an umbrella before stepping out! ☔",
-                "🌧️ Soft Drizzle Ahead — Cozy vibe, mildly annoying without an umbrella! 😉"
+                "🌦️ Classic Kerala Plot Twist, Nirmalite — Sunny now, drizzle in 20 mins. Toss an umbrella in your bag! ☂️",
+                "☂️ Umbrella Check, Nirmalite — Sneaky light showers ahead. Save your outfit, carry one! 💧",
+                "☁️ Don't Trust the Sky, Nirmalites — Clouds are scheming. Grab an umbrella before stepping out! ☔",
+                "🌧️ Soft Drizzle Ahead, Nirmalite — Cozy campus vibe, mildly annoying without an umbrella! 😉"
             ],
             heavyRain: [
-                "🌊 Full Monsoon Drama — Floodgates open! Skip flimsy umbrellas—raincoat time. 🧥",
-                "☕ Chaya & Snacks Weather — Heavy rain incoming! Cozy indoors, drive slow outside. 🌧️",
-                "🧥 Raincoat Mandatory — Downpour nearby! Watch waterlogged roads & keep tech dry. ⚡",
-                "⛈️ Serious Rain Ahead — This one means business. Travel smart & stay dry! ☔"
+                "🌊 Full Monsoon Drama, Nirmalites — Floodgates open! Skip flimsy umbrellas—raincoat time. 🧥",
+                "☕ Chaya & Snacks Weather, Nirmalite — Heavy rain incoming! Cozy indoors, drive slow outside. 🌧️",
+                "🧥 Raincoat Mandatory, Nirmalite — Downpour nearby! Watch waterlogged roads & keep tech dry. ⚡",
+                "⛈️ Serious Rain Ahead, Nirmalites — This one means business. Travel smart & stay dry! ☔"
             ],
             windStorm: [
-                "💨 Hold Onto Your Umbrella — Gusty winds love flipping umbrellas inside out. Wait indoors! 🌬️",
-                "⚡ Thunderstorm Rolling In — Sound-and-light show starting! Unplug gear & stay in. ⛈️",
-                "🌬️ Breezy & Wild — Strong gusts detected! Bring in loose items from the balcony. 💨"
+                "💨 Hold Onto Your Umbrella, Nirmalite — Gusty winds love flipping umbrellas inside out. Wait indoors! 🌬️",
+                "⚡ Thunderstorm Rolling In, Nirmalites — Sound-and-light show starting! Unplug gear & stay in. ⛈️",
+                "🌬️ Breezy & Wild, Nirmalite — Strong gusts detected on campus! Bring in loose balcony items. 💨"
             ],
             redAlert: [
-                "🚨 Red Alert Active — Weather isn’t joking today! Stay indoors & keep phones charged. ⚡",
-                "🎉 Official Rain Holiday! — District Collector has spoken! Stay safe, dry & enjoy the break. ☔",
-                "⚠️ Severe Weather Notice — Intense rainfall in your district. Check the live map! 🗺️"
+                "🚨 Red Alert Active, Nirmalites — Weather isn’t joking today! Stay indoors & keep phones charged. ⚡",
+                "🎉 Official Rain Holiday, Nirmalites! — District Collector has spoken! Stay safe, dry & enjoy the break. ☔",
+                "⚠️ Severe Weather Notice, Nirmalite — Intense rainfall in your district. Check the live map! 🗺️"
             ]
         };
 

@@ -74,65 +74,74 @@ const KERALA_DISTRICTS = [
 
 const ALERT_TEMPLATES = {
     morning: [
-        { title: "☕ Good Morning, Kerala!", body: "Sky’s behaving—for now. Enjoy your morning chaya before it picks a mood! 🌤️" },
-        { title: "⚡ Rise & Shine", body: "100% chance of coffee, slight chance of an afternoon plot twist. ☕🌦️" },
-        { title: "🌿 Fresh Start", body: "Step out for fresh air before the sun turns up the heat! ☀️" },
-        { title: "🌤️ Morning Check-In", body: "Calm skies and a gentle breeze. Smooth day ahead! ✨" }
+        { title: "☕ Good Morning, Nirmalite!", body: "Sky’s behaving—for now. Enjoy your morning chaya before it picks a mood! 🌤️" },
+        { title: "⚡ Rise & Shine, Nirmalite!", body: "100% chance of coffee, slight chance of an afternoon plot twist. ☕🌦️" },
+        { title: "🌿 Fresh Start, Nirmalite", body: "Step out for fresh hill air before the sun turns up the heat! ☀️" },
+        { title: "🌤️ Morning Check-In, Nirmalite", body: "Calm skies and a gentle campus breeze. Smooth day ahead! ✨" }
     ],
     pleasant: [
-        { title: "🧺 Picnic Weather Unlocked", body: "Cool breeze, soft sun, zero drama. Best excuse to step outdoors! 🌿" },
-        { title: "✨ Rare Kerala Weather", body: "Neither roasting nor flooding right now. Enjoy it while it lasts! 😎" },
-        { title: "😎 Main-Character Weather", body: "Clear skies & comfy temps. Leave the umbrella home and soak it in! ☀️" },
-        { title: "🌇 Golden Hour Ready", body: "Crisp air and clear horizons—prime evening hangout weather! ✨" }
+        { title: "🧺 Picnic Weather, Nirmalite!", body: "Cool breeze, soft sun, zero drama. Best excuse to step outdoors! 🌿" },
+        { title: "✨ Rare Kerala Weather, Nirmalites", body: "Neither roasting nor flooding right now. Enjoy it while it lasts! 😎" },
+        { title: "😎 Main-Character Weather, Nirmalite", body: "Clear skies & comfy temps. Leave the umbrella home and soak it in! ☀️" },
+        { title: "🌇 Golden Hour Ready, Nirmalites", body: "Crisp air and clear horizons—prime evening hangout weather! ✨" }
     ],
     scorching: [
-        { title: "🔥 The Sun Is Taking It Personally", body: "Scorching out there! Carry water, find shade & stay cool. 💧" },
-        { title: "💧 Hydration Check!", body: "Too hot to function without water. Take a sip right now! 🥤" },
-        { title: "🕶️ High UV Alert", body: "Shades, sunscreen & water bottle—dodge that afternoon sun! ☀️" },
-        { title: "🥵 Humidity Level: Sauna", body: "Even shade feels warm today. Wear light & keep sipping water! 💦" }
+        { title: "🔥 Sun Is Personal Today, Nirmalite", body: "Scorching out there! Carry water, find shade & stay cool. 💧" },
+        { title: "💧 Hydration Check, Nirmalite!", body: "Too hot to function without water. Take a sip right now! 🥤" },
+        { title: "🕶️ High UV Alert, Nirmalites", body: "Shades, sunscreen & water bottle—dodge that afternoon sun! ☀️" },
+        { title: "🥵 Sauna Humidity, Nirmalite!", body: "Even shade feels warm today. Wear light & keep sipping water! 💦" }
     ],
     lightRain: [
-        { title: "🌦️ Classic Kerala Plot Twist", body: "Sunny now, drizzle in 20 mins. Toss an umbrella in your bag! ☂️" },
-        { title: "☂️ Umbrella Check", body: "Sneaky light showers ahead—save your outfit, carry one! 💧" },
-        { title: "☁️ Don't Trust the Sky", body: "Scattered clouds are scheming. Grab an umbrella before stepping out! ☔" },
-        { title: "🌧️ Soft Drizzle Ahead", body: "Great vibe, mildly annoying without an umbrella. Just saying! 😉" }
+        { title: "🌦️ Kerala Plot Twist, Nirmalite", body: "Sunny now, drizzle in 20 mins. Toss an umbrella in your bag! ☂️" },
+        { title: "☂️ Umbrella Check, Nirmalite", body: "Sneaky light showers ahead—save your outfit, carry one! 💧" },
+        { title: "☁️ Don't Trust the Sky, Nirmalites", body: "Scattered clouds are scheming. Grab an umbrella before stepping out! ☔" },
+        { title: "🌧️ Soft Drizzle Ahead, Nirmalite", body: "Great campus vibe, mildly annoying without an umbrella! 😉" }
     ],
     heavyRain: [
-        { title: "🌊 Full Monsoon Drama", body: "Sky opened the floodgates! Skip flimsy umbrellas—raincoat time. 🧥" },
-        { title: "☕ Chaya & Snacks Weather", body: "Heavy rain incoming! Cozy indoors, drive slow if you're out. 🌧️" },
-        { title: "🧥 Raincoat Mandatory", body: "Downpour nearby! Watch for waterlogged roads & keep tech dry. ⚡" },
-        { title: "⛈️ Serious Rain Ahead", body: "This rain means business. Plan travel smart and stay dry! ☔" }
+        { title: "🌊 Full Monsoon Drama, Nirmalites", body: "Sky opened the floodgates! Skip flimsy umbrellas—raincoat time. 🧥" },
+        { title: "☕ Chaya & Snacks Weather, Nirmalite", body: "Heavy rain incoming! Cozy indoors, drive slow if you're out. 🌧️" },
+        { title: "🧥 Raincoat Mandatory, Nirmalite", body: "Downpour nearby! Watch for waterlogged roads & keep tech dry. ⚡" },
+        { title: "⛈️ Serious Rain Ahead, Nirmalites", body: "This rain means business. Plan travel smart and stay dry! ☔" }
     ],
     windStorm: [
-        { title: "💨 Hold Onto Your Umbrella", body: "Gusty winds love flipping umbrellas inside out. Wait indoors! 🌬️" },
-        { title: "⚡ Thunderstorm Rolling In", body: "Nature’s sound-and-light show starting! Unplug gear & stay inside. ⛈️" },
-        { title: "🌬️ Breezy & Wild", body: "Strong gusts picked up by sensors! Secure loose balcony items. 💨" }
+        { title: "💨 Hold Your Umbrella, Nirmalite", body: "Gusty winds love flipping umbrellas inside out. Wait indoors! 🌬️" },
+        { title: "⚡ Thunderstorm Rolling In, Nirmalites", body: "Sound-and-light show starting! Unplug gear & stay inside. ⛈️" },
+        { title: "🌬️ Breezy & Wild, Nirmalite", body: "Strong gusts picked up on campus! Secure loose balcony items. 💨" }
     ],
     redAlert: [
-        { title: "🚨 Red Alert Active", body: "Weather isn’t joking today! Stay indoors & keep phones charged. ⚡" },
-        { title: "🎉 Official Rain Holiday!", body: "District Collector has spoken! Stay safe, dry & enjoy the break. ☔" },
-        { title: "⚠️ Severe Weather Notice", body: "Intense rainfall in your district. Check the live map & stay safe! 🗺️" }
+        { title: "🚨 Red Alert Active, Nirmalites", body: "Weather isn’t joking today! Stay indoors & keep phones charged. ⚡" },
+        { title: "🎉 Official Rain Holiday, Nirmalites!", body: "District Collector has spoken! Stay safe, dry & enjoy the break. ☔" },
+        { title: "⚠️ Severe Weather Notice, Nirmalite", body: "Intense rainfall in your district. Check the live map & stay safe! 🗺️" }
     ]
 };
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+function ensureNirmaliteMention(payload) {
+    if (!payload) return payload;
+    const combined = `${payload.title || ''} ${payload.body || ''}`.toLowerCase();
+    if (!combined.includes('nirmalite')) {
+        payload.body = `Hey Nirmalite — ${payload.body || 'Stay safe and check Zephyrus.'}`;
+    }
+    return payload;
+}
+
 function getCategoryFallback(category, collectorMessage = null, morningStats = null) {
     if (category === "redAlert" && collectorMessage) {
-        return { title: "🚨 Red Alert · Ernakulam", body: collectorMessage.slice(0, 120) };
+        return ensureNirmaliteMention({ title: "🚨 Red Alert · Nirmalites", body: collectorMessage.slice(0, 110) });
     }
     if (category === "morning" && morningStats) {
         const hi = morningStats.maxTemp !== null ? `${Math.round(morningStats.maxTemp)}°C` : "warm";
         const rainP = morningStats.rainProbMax ?? 0;
         if (rainP >= 60) {
-            return { title: "☕ Good Morning, Kerala! ☔", body: `High ${hi} & ${rainP}% rain chance today — toss an umbrella in your bag before heading out!` };
+            return { title: "☕ Good Morning, Nirmalite! ☔", body: `High ${hi} & ${rainP}% rain chance today — toss an umbrella in your bag before heading out!` };
         }
         if (morningStats.maxTemp >= 33) {
-            return { title: "☀️ Rise & Shine! 💧", body: `Heading up to ${hi} today — carry your water bottle & find shade at midday.` };
+            return { title: "☀️ Rise & Shine, Nirmalite! 💧", body: `Heading up to ${hi} today — carry your water bottle & find shade at midday.` };
         }
         return pick(ALERT_TEMPLATES.morning);
     }
-    return pick(ALERT_TEMPLATES[category] || ALERT_TEMPLATES.pleasant);
+    return ensureNirmaliteMention(pick(ALERT_TEMPLATES[category] || ALERT_TEMPLATES.pleasant));
 }
 
 function toFiniteNum(v) {
@@ -245,7 +254,8 @@ ${examplePool}
 RULES:
 1. Keep title under 6 words with 1-2 eye-catching emojis.
 2. Keep body ultra-short (max 15-18 words) with casual Kerala warmth & practical care (umbrella / water bottle / raincoat / chaya).
-3. Return ONLY valid JSON: {"title":"...","body":"..."}`;
+3. ALWAYS address the user warmly as "Nirmalite" (or "Nirmalites") inside either the title or body.
+4. Return ONLY valid JSON: {"title":"...","body":"..."}`;
 
     try {
         const response = await ai.models.generateContent({
@@ -257,7 +267,7 @@ RULES:
             }
         });
         const parsed = JSON.parse(response.text);
-        if (parsed?.title && parsed?.body) return parsed;
+        if (parsed?.title && parsed?.body) return ensureNirmaliteMention(parsed);
     } catch (err) {
         console.warn("Gemini fallback triggered:", err.message);
     }
